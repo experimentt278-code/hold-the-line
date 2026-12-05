@@ -246,8 +246,8 @@ function drawCore(ctx: CanvasRenderingContext2D, x: number, hits: number, time: 
   glowText(ctx, label, x, CORE_Y - 52, 16, 'rgba(160,230,255,0.7)', 'center', '700');
 }
 
-function drawToken(ctx: CanvasRenderingContext2D, pos: number, i: number, alive: boolean, ghost: boolean, time: number): void {
-  const x = LANE_X[0] + (LANE_X[2] - LANE_X[0]) * (pos / 2) + (i === 1 ? 26 : 0);
+function drawToken(ctx: CanvasRenderingContext2D, pos: number, i: number, alive: boolean, ghost: boolean, time: number, vs = false): void {
+  const x = LANE_X[0] + (LANE_X[2] - LANE_X[0]) * (pos / 2) + (vs ? (i === 1 ? 30 : -30) : 0);
   const y = BOT - 36;
   ctx.save();
   ctx.globalAlpha = ghost ? 0.28 : alive ? 1 : 0.25;
@@ -320,7 +320,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
     drawCore(ctx, 640, game.players[0].hits, time, fx, 'CORE');
   }
   if (ghost) drawToken(ctx, ghost.players[0].pos, 0, true, true, time);
-  game.players.forEach((p, i) => drawToken(ctx, p.pos, i, p.alive, false, time));
+  game.players.forEach((p, i) => drawToken(ctx, p.pos, i, p.alive, false, time, opts.versus));
   drawParticles(ctx, fx);
   ctx.restore();
   drawHud(ctx, game, opts);

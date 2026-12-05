@@ -1,11 +1,13 @@
 import { Game, rankFor } from './sim/game';
 import { Bot, simulateBotRun } from './sim/bot';
 import { hashSeed } from './sim/rng';
+import { STAGES } from './sim/plan';
+import { priceOf, upgradeLevel } from './sim/upgrades';
 import type { Lane } from './sim/types';
 import { Sound } from './app/audio';
 import { announce, cleanInitials, insertEntry, loadBoard, qualifies, saveBoard, LB_KEY } from './app/leaderboard';
 import {
-  COLORS, H, W, LANE_X, burst, confetti, drawAchievementCard, drawBackground, drawGame, glowText, laneShape, newFx, updateFx, type Fx,
+  COLORS, H, W, LANE_X, burst, confetti, drawAchievementCard, drawBackground, drawGame, drawLoadout, glowText, laneShape, newFx, updateFx, type Fx,
 } from './app/render';
 
 const params = new URLSearchParams(location.search);
@@ -14,6 +16,8 @@ const VIEW = params.get('view');
 const FIXED_SEED = params.get('seed');
 const DAILY = params.get('daily') === '1';
 const COACH_SKILL = 0.4;
+/** Attract mode does not linger on the loadout screen. */
+const ATTRACT_LOADOUT = 0.8;
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
@@ -21,7 +25,15 @@ canvas.width = W;
 canvas.height = H;
 if (KIOSK) document.body.classList.add('kiosk');
 
+const EMBED = window.self !== window.top;
+
 function fit(): void {
+  // Embedded in a host page: CSS sizes the canvas (width 100%, height auto) so it keeps 16:9.
+  if (EMBED) {
+    canvas.style.width = '';
+    canvas.style.height = '';
+    return;
+  }
   const s = Math.min(window.innerWidth / W, window.innerHeight / H);
   canvas.style.width = `${W * s}px`;
   canvas.style.height = `${H * s}px`;
@@ -51,11 +63,18 @@ let runCount = 0;
 let beatCoach = false;
 let toast = '';
 let toastLife = 0;
+let banner: { title: string; sub: string; age: number } | null = null;
+let lastStage = -1;
 
 function pickSeed(): number {
   if (FIXED_SEED !== null) return hashSeed(FIXED_SEED) % 100000;
   if (DAILY) return hashSeed(new Date().toISOString().slice(0, 10)) % 100000;
   return ((Date.now() ^ (runCount * 7919)) >>> 0) % 100000;
+}
+
+function stageBanner(stage: number): void {
+  const def = STAGES[stage];
+  banner = { title: `STAGE ${stage + 1}  ${def.name}`, sub: def.tagline, age: 0 };
 }
 
 function makeGame(seed: number, players: number, attract: boolean): Game {
@@ -83,15 +102,16 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
           if (!attract) sound.bad();
         }
       }
-      // perfect heat flair
-      if (g.index % 4 === 0 && g.players.some((p) => p.alive && p.hits === 0)) {
-        confetti(fx);
-        fx.popups.push({ x: 640, y: 300, text: 'PERFECT HEAT +250', color: COLORS.yellow, life: 2 });
-        if (!attract) sound.win();
-      }
     },
+    onStageClear: (stage) => {
+      if (attract) return;
+      confetti(fx);
+      fx.popups.push({ x: 640, y: 300, text: `STAGE ${stage + 1} CLEARED`, color: COLORS.yellow, life: 2 });
+      sound.win();
+    },
+    onLoadout: () => { if (!attract) sound.tick(); },
     onOver: () => { if (!attract) finishRun(); },
-  });
+  }, attract ? { loadoutTime: ATTRACT_LOADOUT } : {});
   return g;
 }
 
@@ -105,12 +125,14 @@ function startPlay(vs: boolean): void {
   saved = false;
   initials = '';
   beatCoach = false;
+  lastStage = 0;
   ghost = null; ghostBot = null; ghostScore = null;
   if (!vs) {
     ghost = new Game(seed, 1);
     ghostBot = new Bot(ghost, 0, COACH_SKILL, seed);
     ghostScore = simulateBotRun(seed, COACH_SKILL).score;
   }
+  stageBanner(0);
   sound.go();
 }
 
@@ -121,6 +143,8 @@ function startAttract(): void {
   game = makeGame(seed, 1, true);
   attractBot = new Bot(game, 0, 0.85, seed);
   ghost = null; ghostBot = null; ghostScore = null;
+  lastStage = -1;
+  banner = null;
 }
 
 function finishRun(): void {
@@ -147,11 +171,30 @@ function saveScore(): void {
   saved = true;
 }
 
+// ---------- loadout geometry (shared with the renderer) ----------
+const CARD_W = 300;
+const CARD_H = 300;
+const CARD_GAP = 40;
+const CARD_Y = 250;
+
+function cardAt(x: number, y: number, count: number): number {
+  if (y < CARD_Y || y > CARD_Y + CARD_H) return -1;
+  const x0 = W / 2 - (count * CARD_W + (count - 1) * CARD_GAP) / 2;
+  for (let i = 0; i < count; i++) {
+    const cx = x0 + i * (CARD_W + CARD_GAP);
+    if (x >= cx && x <= cx + CARD_W) return i;
+  }
+  return -1;
+}
+
+function buy(index: number): void {
+  if (mode !== 'play' || game.phase !== 'loadout') return;
+  if (game.chooseUpgrade(0, index)) sound.good(3);
+  else flash('NOT ENOUGH COINS');
+}
+
 // ---------- input ----------
 const held = new Set<string>();
-function pressAny(): void {
-  if (mode === 'attract') startPlay(false);
-}
 
 window.addEventListener('keydown', (e) => {
   idle = 0;
@@ -162,6 +205,11 @@ window.addEventListener('keydown', (e) => {
   if (mode === 'attract') {
     if (k === 'v' || k === 'V') startPlay(true);
     else startPlay(false);
+    return;
+  }
+  if (mode === 'play' && game.phase === 'loadout') {
+    if (k === '1' || k === '2' || k === '3') { buy(Number(k) - 1); return; }
+    if (k === 'Enter' || k === ' ' || k === 'Escape') { game.skipLoadout(); return; }
     return;
   }
   if (mode === 'play' && (k === 'p' || k === 'P' || k === 'Escape')) { mode = 'paused'; return; }
@@ -190,6 +238,12 @@ canvas.addEventListener('pointerdown', (e) => {
   const y = ((e.clientY - r.top) / r.height) * H;
   if (mode === 'attract') { startPlay(false); return; }
   if (mode === 'paused') { mode = 'play'; return; }
+  if (mode === 'play' && game.phase === 'loadout') {
+    const idx = cardAt(x, y, game.offers[0]?.length ?? 0);
+    if (idx >= 0) buy(idx);
+    else game.skipLoadout();
+    return;
+  }
   if (mode === 'results') {
     if (!versus && !saved && qualifies(board, game.players[0].score)) { if (!initials) initials = 'AAA'; saveScore(); return; }
     if (y > 560 && x < 420) downloadCard();
@@ -206,6 +260,7 @@ function flash(t: string): void { toast = t; toastLife = 1.2; }
 
 function readInput(): void {
   if (mode === 'attract' || mode === 'paused' || mode === 'results') return;
+  if (game.phase === 'loadout') return;
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((g): g is Gamepad => !!g) : [];
   const padDir = (g: Gamepad | undefined): number => {
     if (!g) return 0;
@@ -231,23 +286,24 @@ function readInput(): void {
 
 // ---------- screens ----------
 function drawAttract(): void {
-  drawGame(ctx, game, null, fx, time, { versus: false, ghostScore: null });
-  ctx.fillStyle = 'rgba(4,8,20,0.55)';
+  drawGame(ctx, game, null, fx, time, { versus: false, ghostScore: null, hideHud: true, hideCountdown: true });
+  ctx.fillStyle = 'rgba(4,8,20,0.78)';
   ctx.fillRect(0, 0, W, H);
-  glowText(ctx, 'HOLD THE LINE', W / 2, 150, 112, COLORS.cyan);
-  glowText(ctx, 'Read the tells. Hold the lane. 90 seconds.', W / 2, 235, 34, COLORS.white, 'center', '600');
+  glowText(ctx, 'HOLD THE LINE', W / 2, 140, 108, COLORS.cyan);
+  glowText(ctx, 'Read the tells. Hold the lane. 5 stages, 2 minutes.', W / 2, 218, 32, COLORS.white, 'center', '600');
   const items: [string, string][] = [['READ', 'smoke, pips, footsteps'], ['MOVE', 'A D or arrows or tap'], ['HOLD', 'be there when they land']];
   items.forEach(([a, b], i) => {
     const x = 240 + i * 400;
     ctx.fillStyle = COLORS.cyan;
-    laneShape(ctx, i, x, 360, 30);
+    laneShape(ctx, i, x, 330, 30);
     ctx.fill();
-    glowText(ctx, a, x, 430, 44, COLORS.white);
-    glowText(ctx, b, x, 475, 24, 'rgba(160,230,255,0.85)', 'center', '600');
+    glowText(ctx, a, x, 400, 44, COLORS.white);
+    glowText(ctx, b, x, 445, 24, 'rgba(160,230,255,0.85)', 'center', '600');
   });
+  glowText(ctx, 'EARN COINS · BUY UPGRADES BETWEEN STAGES · MISSIONS PAY BONUSES', W / 2, 505, 22, COLORS.yellow, 'center', '700');
   const pulse = 0.6 + 0.4 * Math.sin(time * 4);
   ctx.globalAlpha = pulse;
-  glowText(ctx, 'TAP OR PRESS ANY KEY TO PLAY', W / 2, 575, 52, COLORS.orange);
+  glowText(ctx, 'TAP OR PRESS ANY KEY TO PLAY', W / 2, 578, 50, COLORS.orange);
   ctx.globalAlpha = 1;
   glowText(ctx, 'V for two players', W / 2, 630, 24, 'rgba(160,230,255,0.7)', 'center', '600');
   drawMiniBoard(W - 250, 40, 5);
@@ -276,23 +332,37 @@ function drawResults(): void {
   }
   const rank = rankFor(p.score);
   const acc = p.waves ? Math.round((p.correct / p.waves) * 100) : 0;
-  glowText(ctx, rank.title, W / 2, 110, 110, COLORS.orange);
-  glowText(ctx, rank.blurb, W / 2, 185, 30, COLORS.white, 'center', '600');
-  glowText(ctx, String(p.score), W / 2, 275, 100, COLORS.white);
-  glowText(ctx, `Accuracy ${acc}%    Reads ${p.reads}    Best combo x${Math.min(5, 1 + Math.floor(p.bestCombo / 2))}    Clutches ${p.clutches}`, W / 2, 350, 28, 'rgba(160,230,255,0.95)', 'center', '600');
-  if (beatCoach) glowText(ctx, 'BEAT THE COACH', W / 2, 400, 44, '#c9b6ff');
-  else if (ghostScore !== null) glowText(ctx, `Coach scored ${ghostScore}`, W / 2, 400, 28, '#c9b6ff', 'center', '600');
+  glowText(ctx, rank.title, W / 2, 96, 96, COLORS.orange);
+  glowText(ctx, rank.blurb, W / 2, 160, 28, COLORS.white, 'center', '600');
+  glowText(ctx, String(p.score), W / 2, 236, 88, COLORS.white);
+  glowText(ctx, `Stage ${p.stage + 1}/${STAGES.length}   Accuracy ${acc}%   Reads ${p.reads}   Clutches ${p.clutches}`, W / 2, 300, 26, 'rgba(160,230,255,0.95)', 'center', '600');
+  const upgradesTaken = p.upgrades;
+  const kit = [
+    upgradesTaken.extraHit ? `CORE +${upgradesTaken.extraHit}` : '',
+    upgradesTaken.scoreChip ? `SCORE +${upgradesTaken.scoreChip * 20}%` : '',
+    upgradesTaken.comboShield ? 'SHIELD' : '',
+    upgradesTaken.clutchWindow ? 'GRIP' : '',
+    upgradesTaken.readWindow ? 'READ+' : '',
+    upgradesTaken.coinBonus ? 'MAGNET' : '',
+  ].filter(Boolean).join('   ');
+  if (kit) glowText(ctx, kit, W / 2, 338, 20, COLORS.cyan, 'center', '700');
+  if (beatCoach) glowText(ctx, 'BEAT THE COACH', W / 2, 378, 40, COLORS.violet);
+  else if (ghostScore !== null) glowText(ctx, `Coach scored ${ghostScore}`, W / 2, 378, 26, COLORS.violet, 'center', '600');
+  if (game.missionLog.length) {
+    glowText(ctx, `MISSIONS CLEARED ${game.missionLog.length}`, W / 2, 418, 20, COLORS.yellow, 'center', '700');
+    game.missionLog.slice(-3).forEach((m, i) => glowText(ctx, `✓ ${m.text}`, W / 2, 446 + i * 22, 17, COLORS.green, 'center', '600'));
+  }
   const entering = !saved && qualifies(board, p.score);
   if (entering) {
     const shown = (initials + '___').slice(0, 3).split('').join(' ');
-    glowText(ctx, 'NEW HIGH SCORE: TYPE 3 LETTERS, ENTER', W / 2, 480, 30, COLORS.yellow);
-    glowText(ctx, shown, W / 2, 550, 72, COLORS.white);
-    glowText(ctx, 'initials only, no personal data', W / 2, 610, 20, 'rgba(160,230,255,0.6)', 'center', '600');
+    glowText(ctx, 'NEW HIGH SCORE: TYPE 3 LETTERS, ENTER', W / 2, 520, 28, COLORS.yellow);
+    glowText(ctx, shown, W / 2, 575, 64, COLORS.white);
+    glowText(ctx, 'initials only, no personal data', W / 2, 620, 18, 'rgba(160,230,255,0.6)', 'center', '600');
   } else {
     ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 4);
-    glowText(ctx, 'PLAY AGAIN: ENTER OR TAP', W / 2, 520, 50, COLORS.orange);
+    glowText(ctx, 'PLAY AGAIN: ENTER OR TAP', W / 2, 540, 44, COLORS.orange);
     ctx.globalAlpha = 1;
-    glowText(ctx, 'S saves a score card image', W / 2, 590, 22, 'rgba(160,230,255,0.7)', 'center', '600');
+    glowText(ctx, 'S saves a score card image', W / 2, 596, 20, 'rgba(160,230,255,0.7)', 'center', '600');
   }
   drawMiniBoard(40, 40, 10);
   glowText(ctx, `seed ${seedUsed}`, W - 20, H - 14, 16, 'rgba(160,230,255,0.4)', 'right', '600');
@@ -335,7 +405,7 @@ function downloadCard(): void {
   const cx = c.getContext('2d') as CanvasRenderingContext2D;
   const p = game.players[0];
   const acc = p.waves ? Math.round((p.correct / p.waves) * 100) : 0;
-  drawAchievementCard(cx, p.score, rankFor(p.score).title, acc, p.reads, Math.min(5, 1 + Math.floor(p.bestCombo / 2)), location.origin + location.pathname);
+  drawAchievementCard(cx, p.score, rankFor(p.score).title, acc, p.reads, Math.min(5, 1 + Math.floor(p.bestCombo / 2)), location.origin + location.pathname, `STAGE ${p.stage + 1}/${STAGES.length}`);
   const a = document.createElement('a');
   a.download = 'hold-the-line-card.png';
   a.href = c.toDataURL('image/png');
@@ -353,6 +423,7 @@ function frame(now: number): void {
   last = now;
   time += dt;
   if (toastLife > 0) toastLife -= dt;
+  if (banner) banner.age += dt;
 
   if (VIEW === 'leaderboard') {
     drawBoardView();
@@ -367,6 +438,10 @@ function frame(now: number): void {
       game.step(STEP);
       if (ghost && ghostBot) { ghostBot.update(); ghost.step(STEP); }
       acc -= STEP;
+    }
+    if (game.stageIndex !== lastStage && game.phase !== 'over') {
+      lastStage = game.stageIndex;
+      stageBanner(game.stageIndex);
     }
   } else if (mode === 'attract') {
     idle += dt;
@@ -387,8 +462,33 @@ function frame(now: number): void {
 
   if (mode === 'attract') drawAttract();
   else if (mode === 'results') drawResults();
-  else {
-    drawGame(ctx, game, ghost, fx, time, { versus, ghostScore });
+  else if (mode === 'play' && game.phase === 'loadout') {
+    const p = game.players[0];
+    const offers = game.offers[0] ?? [];
+    drawLoadout(ctx, time, {
+      stageIndex: game.stageIndex,
+      stageTotal: STAGES.length,
+      stageName: STAGES[game.stageIndex].name,
+      tagline: STAGES[game.stageIndex].tagline,
+      coins: p.coins,
+      offers,
+      prices: offers.map((d) => priceOf(d, upgradeLevel(p.upgrades, d.id))),
+      timeLeft: game.timeLeft,
+      total: game.loadoutTime,
+      missions: game.missionViews(),
+      score: p.score,
+    });
+  } else {
+    drawGame(ctx, game, ghost, fx, time, {
+      versus,
+      ghostScore,
+      coins: game.players[0].coins,
+      stageIndex: game.stageIndex,
+      stageTotal: STAGES.length,
+      stageName: game.stageDef.name,
+      missions: game.missionViews(),
+      banner: banner ?? undefined,
+    });
     if (mode === 'paused') drawPaused();
   }
   if (toastLife > 0) glowText(ctx, toast, W / 2, 680, 28, COLORS.yellow);
@@ -397,11 +497,18 @@ function frame(now: number): void {
 
 window.addEventListener('storage', (e) => { if (e.key === LB_KEY) board = loadBoard(); });
 try { new BroadcastChannel('htl').onmessage = () => { board = loadBoard(); }; } catch { /* optional */ }
-window.addEventListener('blur', () => { if (mode === 'play') mode = 'paused'; });
+window.addEventListener('blur', () => { if (mode === 'play' && game.phase !== 'loadout') mode = 'paused'; });
 if (KIOSK && document.documentElement.requestFullscreen) {
   window.addEventListener('pointerdown', () => { void document.documentElement.requestFullscreen().catch(() => undefined); }, { once: true });
 }
-void pressAny;
+// debug handle for automated screenshots: only with ?debug=1
+if (params.get('debug') === '1' || location.hash.includes('debug=1')) {
+  (window as unknown as Record<string, unknown>).__htl = {
+    get game() { return game; },
+    get mode() { return mode; },
+    startPlay,
+  };
+}
 if (VIEW !== 'leaderboard') startAttract();
 canvas.focus();
 requestAnimationFrame(frame);

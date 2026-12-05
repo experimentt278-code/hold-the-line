@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Rng, hashSeed } from './rng';
-import { buildPlan, flatWaves, planLength, HEATS, WAVES_PER_HEAT, noiseAt } from './plan';
+import { buildPlan, flatWaves, planLengthWithLoadouts, HEATS, WAVES_PER_HEAT, noiseAt } from './plan';
 import { Game, comboMultiplier, laneOf, MAX_HITS, rankFor } from './game';
 import { Bot, simulateBotRun } from './bot';
 
@@ -33,10 +33,10 @@ describe('plan', () => {
     expect(a.heats.length).toBe(HEATS);
     expect(flatWaves(a).length).toBe(HEATS * WAVES_PER_HEAT);
   });
-  it('run length is about 90 seconds', () => {
-    const len = planLength(buildPlan(1));
-    expect(len).toBeGreaterThan(80);
-    expect(len).toBeLessThan(100);
+  it('a full run fits a booth session', () => {
+    const len = planLengthWithLoadouts(buildPlan(1));
+    expect(len).toBeGreaterThan(100);
+    expect(len).toBeLessThan(165);
   });
   it('difficulty ramps: more bait and fewer pings later', () => {
     let early = 0;

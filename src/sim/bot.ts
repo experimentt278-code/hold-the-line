@@ -1,7 +1,11 @@
 import { Game } from './game';
 import { Rng } from './rng';
 import { noiseAt } from './plan';
-import type { Lane, PlayerState } from './types';
+import { priceOf, upgradeLevel } from './upgrades';
+import type { Lane, PlayerState, UpgradeId } from './types';
+
+/** Buying order the bot (and the Ghost Coach) follows when it has coins to spend. */
+const SHOP_PRIORITY: UpgradeId[] = ['extraHit', 'scoreChip', 'comboShield', 'readWindow', 'clutchWindow', 'coinBonus', 'medKit'];
 
 /**
  * A simple reading bot. It is used for the attract-mode demo, the Ghost Coach
@@ -27,6 +31,10 @@ export class Bot {
 
   update(): void {
     const g = this.game;
+    if (g.phase === 'loadout') {
+      this.shop();
+      return;
+    }
     if (g.phase !== 'wave' || !g.wave) return;
     const w = g.wave;
     if (g.index !== this.lastIndex) {
@@ -55,6 +63,18 @@ export class Bot {
     }
   }
 
+  private shop(): void {
+    const p = this.game.players[this.player];
+    const offers = this.game.offers[this.player] ?? [];
+    for (const id of SHOP_PRIORITY) {
+      const idx = offers.findIndex((d) => d.id === id);
+      if (idx < 0) continue;
+      const def = offers[idx];
+      if (p.coins >= priceOf(def, upgradeLevel(p.upgrades, def.id)) && this.game.chooseUpgrade(this.player, idx)) return;
+    }
+    this.game.skipLoadout();
+  }
+
   private queue(lane: Lane, delay: number): void {
     this.pendingLane = lane;
     this.pendingAt = this.game.t + delay;
@@ -72,7 +92,7 @@ export function simulateBotRun(seed: number, skill: number): PlayerState {
   const game = new Game(seed, 1);
   const bot = new Bot(game, 0, skill, seed);
   let guard = 0;
-  while (game.phase !== 'over' && guard++ < 60 * 200) {
+  while (game.phase !== 'over' && guard++ < 60 * 300) {
     bot.update();
     game.step(1 / 60);
   }

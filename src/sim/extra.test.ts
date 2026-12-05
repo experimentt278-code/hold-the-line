@@ -22,12 +22,12 @@ test('two Game instances with same seed and identical inputs end with same score
   expect(score1).toBe(score2);
 });
 
-test('buildPlan has 3 heats of 4 waves for seeds 1 to 50', () => {
+test('buildPlan has 5 stages of 3 waves for seeds 1 to 50', () => {
   for (let s = 1; s <= 50; s++) {
     const plan = buildPlan(s);
-    expect(plan.heats.length).toBe(3);
+    expect(plan.heats.length).toBe(5);
     for (const heat of plan.heats) {
-      expect(heat.length).toBe(4);
+      expect(heat.length).toBe(3);
     }
   }
 });
@@ -45,10 +45,10 @@ test('every wave has smokeAt < duration and pingAt is -1 or < duration', () => {
   }
 });
 
-test('a Game with no input reaches phase over within 200 simulated seconds', () => {
+test('a Game with no input reaches phase over within 300 simulated seconds', () => {
   const game = new Game(12345);
   let elapsed = 0;
-  while (game.phase !== 'over' && elapsed < 200) {
+  while (game.phase !== 'over' && elapsed < 300) {
     game.step(0.1);
     elapsed += 0.1;
   }

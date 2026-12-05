@@ -20,13 +20,56 @@ export interface Wave {
   buy: [number, number, number];
   /** Footstep noise intensity per lane over time, 0 to 1 (sampled with noiseAt). */
   noisePhase: [number, number, number];
-  /** 0-based heat index (difficulty tier). */
+  /** 0-based stage index (difficulty tier). */
   heat: number;
 }
 
 export interface Plan {
   seed: number;
   heats: Wave[][];
+}
+
+/** Upgrades are bought between stages with coins earned in play. No real money, ever. */
+export type UpgradeId = 'extraHit' | 'comboShield' | 'clutchWindow' | 'readWindow' | 'coinBonus' | 'scoreChip' | 'medKit';
+
+export interface UpgradeState {
+  extraHit: number;
+  comboShield: number;
+  clutchWindow: number;
+  readWindow: number;
+  coinBonus: number;
+  scoreChip: number;
+}
+
+/** Per-stage objectives. Rolled deterministically from the run seed. */
+export type MissionId = 'reads' | 'clutches' | 'combo' | 'noHits' | 'perfect' | 'firstWave';
+
+export interface Mission {
+  id: MissionId;
+  text: string;
+  target: number;
+  coins: number;
+  /** True when progress is a yes/no rather than a count. */
+  binary: boolean;
+}
+
+/** Counters for the current stage, used for missions and the stage summary. */
+export interface StageStats {
+  hits: number;
+  correct: number;
+  waves: number;
+  reads: number;
+  clutches: number;
+  bestCombo: number;
+  firstWaveCorrect: boolean;
+}
+
+export interface MissionView {
+  text: string;
+  progress: number;
+  target: number;
+  done: boolean;
+  binary: boolean;
 }
 
 export interface PlayerState {
@@ -41,6 +84,11 @@ export interface PlayerState {
   clutches: number;
   waves: number;
   alive: boolean;
+  /** Coins earned in this run. Spent on upgrades between stages. */
+  coins: number;
+  /** 0-based index of the stage the player is in. */
+  stage: number;
+  upgrades: UpgradeState;
 }
 
 export type WaveOutcome = 'correct' | 'wrong';

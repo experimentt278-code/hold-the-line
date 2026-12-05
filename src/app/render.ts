@@ -1,6 +1,7 @@
 import { noiseAt } from '../sim/plan';
-import { MAX_HITS, COUNTDOWN, laneOf, type Game } from '../sim/game';
-import type { Lane, Wave } from '../sim/types';
+import { COUNTDOWN, laneOf, type Game } from '../sim/game';
+import type { Lane, MissionView, Wave } from '../sim/types';
+import type { UpgradeDef } from '../sim/upgrades';
 
 export const W = 1280;
 export const H = 720;
@@ -28,7 +29,7 @@ export interface Fx {
 
 export const newFx = (): Fx => ({ particles: [], popups: [], shake: 0, smokeAge: 99, flashAge: 99, pingAge: 99, landAge: 99, confetti: 0, hitFlash: 0 });
 
-export const COLORS = { bg: '#060b1a', navy: '#0b1633', cyan: '#37e6ff', cyanDim: '#1b6f84', orange: '#ff8a2a', white: '#eaf6ff', yellow: '#ffd23f', red: '#ff4d6d', green: '#5dffa8' };
+export const COLORS = { bg: '#060b1a', navy: '#0b1633', cyan: '#37e6ff', cyanDim: '#1b6f84', orange: '#ff8a2a', white: '#eaf6ff', yellow: '#ffd23f', red: '#ff4d6d', green: '#5dffa8', violet: '#c9b6ff' };
 
 /** Deterministic cloud layer: visual only. */
 const clouds = Array.from({ length: 9 }, (_, i) => ({ x: (i * 173) % W, y: 40 + ((i * 97) % 600), s: 0.6 + ((i * 37) % 10) / 10, v: 6 + (i % 4) * 4 }));
@@ -53,7 +54,7 @@ export function drawBackground(ctx: CanvasRenderingContext2D, time: number): voi
   ctx.restore();
 }
 
-function glowText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = 'center', weight = '800'): void {
+export function glowText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = 'center', weight = '800'): void {
   ctx.save();
   ctx.font = `${weight} ${size}px "Segoe UI", system-ui, sans-serif`;
   ctx.textAlign = align;
@@ -64,7 +65,35 @@ function glowText(ctx: CanvasRenderingContext2D, text: string, x: number, y: num
   ctx.fillText(text, x, y);
   ctx.restore();
 }
-export { glowText };
+
+function plainText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = 'left', weight = '600'): void {
+  ctx.save();
+  ctx.font = `${weight} ${size}px "Segoe UI", system-ui, sans-serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/** Word wrap for card blurbs. */
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, size: number, weight = '600'): string[] {
+  ctx.save();
+  ctx.font = `${weight} ${size}px "Segoe UI", system-ui, sans-serif`;
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  ctx.restore();
+  return lines;
+}
 
 function laneShape(ctx: CanvasRenderingContext2D, lane: number, cx: number, cy: number, r: number): void {
   // colour-blind safe: each lane has its own shape as well as its own place
@@ -77,6 +106,18 @@ function laneShape(ctx: CanvasRenderingContext2D, lane: number, cx: number, cy: 
     ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy);
   }
   ctx.closePath();
+}
+
+/** Coin glyph: a small diamond, drawn so it reads at a glance. */
+function coinGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = COLORS.yellow;
+  ctx.shadowColor = COLORS.yellow;
+  ctx.shadowBlur = 12;
+  ctx.fillRect(-r, -r, r * 2, r * 2);
+  ctx.restore();
 }
 
 function drawLanes(ctx: CanvasRenderingContext2D, game: Game, time: number): void {
@@ -214,12 +255,12 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
   }
 }
 
-function drawCore(ctx: CanvasRenderingContext2D, x: number, hits: number, time: number, fx: Fx, label: string): void {
+function drawCore(ctx: CanvasRenderingContext2D, x: number, hits: number, maxHits: number, time: number, fx: Fx, label: string): void {
   ctx.save();
   const pulse = 1 + Math.sin(time * 4) * 0.03;
   ctx.translate(x, CORE_Y);
   ctx.scale(pulse, pulse);
-  const hurt = hits / MAX_HITS;
+  const hurt = hits / maxHits;
   ctx.shadowColor = hurt > 0.6 ? COLORS.red : COLORS.cyan;
   ctx.shadowBlur = 28;
   ctx.fillStyle = hurt > 0.6 ? '#3a1020' : '#0f2a4d';
@@ -234,10 +275,11 @@ function drawCore(ctx: CanvasRenderingContext2D, x: number, hits: number, time: 
   ctx.fill();
   ctx.stroke();
   ctx.restore();
-  // core hits as three cells
-  for (let i = 0; i < MAX_HITS; i++) {
-    ctx.fillStyle = i < MAX_HITS - hits ? COLORS.cyan : 'rgba(255,77,109,0.8)';
-    ctx.fillRect(x - 45 + i * 32, CORE_Y + 44, 26, 8);
+  // remaining core hits as cells
+  const cells = Math.min(5, maxHits);
+  for (let i = 0; i < cells; i++) {
+    ctx.fillStyle = i < maxHits - hits ? COLORS.cyan : 'rgba(255,77,109,0.8)';
+    ctx.fillRect(x - (cells * 32) / 2 + i * 32 + 3, CORE_Y + 44, 26, 8);
   }
   if (fx.hitFlash > 0) {
     ctx.fillStyle = `rgba(255,77,109,${fx.hitFlash * 0.4})`;
@@ -251,7 +293,7 @@ function drawToken(ctx: CanvasRenderingContext2D, pos: number, i: number, alive:
   const y = BOT - 36;
   ctx.save();
   ctx.globalAlpha = ghost ? 0.28 : alive ? 1 : 0.25;
-  const col = ghost ? '#c9b6ff' : i === 0 ? COLORS.cyan : COLORS.yellow;
+  const col = ghost ? COLORS.violet : i === 0 ? COLORS.cyan : COLORS.yellow;
   ctx.shadowColor = col;
   ctx.shadowBlur = ghost ? 8 : 24;
   ctx.fillStyle = col;
@@ -305,7 +347,18 @@ export function confetti(fx: Fx): void {
   }
 }
 
-export interface HudOpts { versus: boolean; ghostScore: number | null; }
+export interface HudOpts {
+  versus: boolean;
+  ghostScore: number | null;
+  coins?: number;
+  stageIndex?: number;
+  stageTotal?: number;
+  stageName?: string;
+  missions?: MissionView[];
+  banner?: { title: string; sub: string; age: number };
+  hideHud?: boolean;
+  hideCountdown?: boolean;
+}
 
 export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game | null, fx: Fx, time: number, opts: HudOpts): void {
   ctx.save();
@@ -314,17 +367,18 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
   drawLanes(ctx, game, time);
   drawTells(ctx, game, fx, time);
   if (opts.versus) {
-    drawCore(ctx, 640 - 90, game.players[0].hits, time, fx, 'P1 CORE');
-    drawCore(ctx, 640 + 90, game.players[1].hits, time, fx, 'P2 CORE');
+    drawCore(ctx, 640 - 90, game.players[0].hits, game.maxHitsOf(0), time, fx, 'P1 CORE');
+    drawCore(ctx, 640 + 90, game.players[1].hits, game.maxHitsOf(1), time, fx, 'P2 CORE');
   } else {
-    drawCore(ctx, 640, game.players[0].hits, time, fx, 'CORE');
+    drawCore(ctx, 640, game.players[0].hits, game.maxHitsOf(0), time, fx, 'CORE');
   }
   if (ghost) drawToken(ctx, ghost.players[0].pos, 0, true, true, time);
   game.players.forEach((p, i) => drawToken(ctx, p.pos, i, p.alive, false, time, opts.versus));
   drawParticles(ctx, fx);
   ctx.restore();
-  drawHud(ctx, game, opts);
-  if (game.phase === 'countdown') {
+  if (!opts.hideHud) drawHud(ctx, game, opts);
+  if (opts.banner && opts.banner.age < 2.6) drawStageBanner(ctx, opts.banner.title, opts.banner.sub, opts.banner.age);
+  if (game.phase === 'countdown' && !opts.hideCountdown) {
     const n = Math.ceil(COUNTDOWN - game.t);
     glowText(ctx, n > 0 ? String(n) : 'GO', W / 2, H / 2 - 40, 180, COLORS.cyan);
     glowText(ctx, 'Read the tells. Be in the right lane when they land.', W / 2, H / 2 + 70, 30, COLORS.white, 'center', '600');
@@ -333,9 +387,28 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
 
 function drawHud(ctx: CanvasRenderingContext2D, game: Game, opts: HudOpts): void {
   const w: Wave | null = game.wave;
-  const heatLabel = `HEAT ${Math.min(3, (w ? w.heat : 2) + 1)}/3`;
+  const stageIdx = opts.stageIndex ?? game.stageIndex;
+  const stageTotal = opts.stageTotal ?? 5;
+  const stageName = opts.stageName ?? game.stageDef.name;
   const wi = Math.min(game.waves.length, game.index + (game.phase === 'wave' ? 1 : 0));
-  glowText(ctx, `${heatLabel}   WAVE ${wi}/${game.waves.length}`, W / 2, 28, 22, 'rgba(160,230,255,0.85)', 'center', '700');
+
+  // top: stage and wave progress
+  glowText(ctx, `STAGE ${stageIdx + 1}/${stageTotal}  ${stageName}`, W / 2, 22, 21, 'rgba(160,230,255,0.9)', 'center', '700');
+  if (game.phase === 'wave' && w) {
+    const f = Math.max(0, 1 - game.t / w.duration);
+    ctx.fillStyle = 'rgba(55,230,255,0.15)';
+    ctx.fillRect(W / 2 - 190, 40, 380, 5);
+    ctx.fillStyle = f < 0.25 ? COLORS.red : COLORS.cyan;
+    ctx.fillRect(W / 2 - 190, 40, 380 * f, 5);
+  } else {
+    ctx.fillStyle = 'rgba(55,230,255,0.12)';
+    ctx.fillRect(W / 2 - 190, 40, 380, 5);
+  }
+  plainText(ctx, `WAVE ${wi}/${game.waves.length}`, W / 2, 58, 14, 'rgba(160,230,255,0.6)', 'center', '700');
+
+  // mission chips
+  if (opts.missions && opts.missions.length) drawMissionChips(ctx, opts.missions);
+
   if (opts.versus) {
     game.players.forEach((p, i) => {
       const x = i === 0 ? 40 : W - 40;
@@ -349,15 +422,10 @@ function drawHud(ctx: CanvasRenderingContext2D, game: Game, opts: HudOpts): void
     glowText(ctx, 'SCORE', 40, 30, 20, 'rgba(160,230,255,0.7)', 'left', '700');
     glowText(ctx, String(p.score), 40, 76, 54, COLORS.white, 'left');
     if (p.combo > 1) glowText(ctx, `x${Math.min(5, 1 + Math.floor(p.combo / 2))} COMBO`, 40, 120, 26, COLORS.orange, 'left');
-    if (opts.ghostScore !== null) glowText(ctx, `COACH ${opts.ghostScore}`, W - 40, 30, 22, '#c9b6ff', 'right', '700');
-  }
-  // countdown bar to the push
-  if (game.phase === 'wave' && w) {
-    const f = Math.max(0, 1 - game.t / w.duration);
-    ctx.fillStyle = 'rgba(55,230,255,0.15)';
-    ctx.fillRect(W / 2 - 200, 52, 400, 10);
-    ctx.fillStyle = f < 0.25 ? COLORS.red : COLORS.cyan;
-    ctx.fillRect(W / 2 - 200, 52, 400 * f, 10);
+    if (opts.ghostScore !== null && opts.ghostScore !== undefined) glowText(ctx, `COACH ${opts.ghostScore}`, W - 40, 26, 20, COLORS.violet, 'right', '700');
+    const coins = opts.coins ?? p.coins;
+    coinGlyph(ctx, W - 96, 58, 8);
+    glowText(ctx, String(coins), W - 78, 58, 30, COLORS.yellow, 'left');
   }
   // pause hint
   ctx.fillStyle = 'rgba(160,230,255,0.45)';
@@ -366,16 +434,132 @@ function drawHud(ctx: CanvasRenderingContext2D, game: Game, opts: HudOpts): void
   ctx.fillText('P pause   M mute', W - 20, H - 14);
 }
 
-export function drawAchievementCard(ctx: CanvasRenderingContext2D, score: number, rank: string, accuracy: number, reads: number, bestCombo: number, url: string): void {
+function drawMissionChips(ctx: CanvasRenderingContext2D, missions: MissionView[]): void {
+  const chipW = 248;
+  const gap = 8;
+  const totalW = missions.length * chipW + (missions.length - 1) * gap;
+  const x0 = W / 2 - totalW / 2;
+  missions.forEach((m, i) => {
+    const x = x0 + i * (chipW + gap);
+    const y = 80;
+    ctx.save();
+    ctx.fillStyle = m.done ? 'rgba(93,255,168,0.12)' : 'rgba(55,230,255,0.07)';
+    ctx.strokeStyle = m.done ? 'rgba(93,255,168,0.6)' : 'rgba(55,230,255,0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, chipW, 28, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    const status = m.done ? '✓' : m.binary ? '·' : `${m.progress}/${m.target}`;
+    plainText(ctx, m.text, x + 11, y + 15, 13, m.done ? COLORS.green : 'rgba(200,235,255,0.85)', 'left', '700');
+    plainText(ctx, status, x + chipW - 11, y + 15, 13, m.done ? COLORS.green : 'rgba(160,230,255,0.7)', 'right', '700');
+  });
+}
+
+export function drawStageBanner(ctx: CanvasRenderingContext2D, title: string, sub: string, age: number): void {
+  const fadeIn = Math.min(1, age / 0.25);
+  const fadeOut = Math.max(0, Math.min(1, (2.6 - age) / 0.5));
+  const a = Math.min(fadeIn, fadeOut);
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(4,8,20,0.55)';
+  ctx.fillRect(0, H / 2 - 96, W, 192);
+  glowText(ctx, title, W / 2, H / 2 - 34, 76, COLORS.cyan);
+  glowText(ctx, sub, W / 2, H / 2 + 40, 28, COLORS.white, 'center', '600');
+  ctx.restore();
+}
+
+export interface LoadoutOpts {
+  stageIndex: number;
+  stageTotal: number;
+  stageName: string;
+  tagline: string;
+  coins: number;
+  offers: UpgradeDef[];
+  prices: number[];
+  timeLeft: number;
+  total: number;
+  missions: MissionView[];
+  score: number;
+}
+
+/** Between-stage loadout: three upgrade cards bought with coins earned in play. */
+export function drawLoadout(ctx: CanvasRenderingContext2D, time: number, o: LoadoutOpts): void {
+  drawBackground(ctx, time);
+  glowText(ctx, `STAGE ${o.stageIndex} CLEARED`, W / 2, 78, 54, COLORS.green);
+  glowText(ctx, `NEXT: STAGE ${o.stageIndex + 1}/${o.stageTotal}  ${o.stageName}`, W / 2, 130, 26, COLORS.cyan, 'center', '700');
+  plainText(ctx, o.tagline, W / 2, 162, 19, 'rgba(160,230,255,0.8)', 'center', '600');
+
+  coinGlyph(ctx, W / 2 - 78, 202, 11);
+  glowText(ctx, `${o.coins} COINS`, W / 2 - 52, 202, 30, COLORS.yellow, 'left');
+  plainText(ctx, `SCORE ${o.score}`, W / 2 + 150, 202, 20, 'rgba(200,235,255,0.8)', 'left', '700');
+
+  // stage mission recap, one compact row under the coins
+  if (o.missions.length) {
+    const cw = 250;
+    const cg = 8;
+    const cx0 = W / 2 - (o.missions.length * cw + (o.missions.length - 1) * cg) / 2;
+    o.missions.forEach((m, i) => {
+      const cx = cx0 + i * (cw + cg);
+      plainText(ctx, `${m.done ? '✓' : '·'} ${m.text}`, cx + cw / 2, 232, 14, m.done ? COLORS.green : 'rgba(200,235,255,0.6)', 'center', '700');
+    });
+  }
+
+  const cardW = 300;
+  const cardH = 290;
+  const gap = 40;
+  const x0 = W / 2 - (o.offers.length * cardW + (o.offers.length - 1) * gap) / 2;
+  o.offers.forEach((def, i) => {
+    const x = x0 + i * (cardW + gap);
+    const y = 262;
+    const price = o.prices[i];
+    const afford = o.coins >= price;
+    ctx.save();
+    ctx.fillStyle = afford ? 'rgba(12,32,64,0.95)' : 'rgba(12,20,34,0.85)';
+    ctx.strokeStyle = afford ? COLORS.cyan : 'rgba(120,150,180,0.35)';
+    ctx.lineWidth = afford ? 3 : 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, cardW, cardH, 18);
+    ctx.fill();
+    ctx.stroke();
+    // key badge
+    ctx.fillStyle = afford ? COLORS.cyan : 'rgba(120,150,180,0.4)';
+    ctx.beginPath();
+    ctx.roundRect(x + 14, y + 14, 34, 34, 9);
+    ctx.fill();
+    ctx.restore();
+    plainText(ctx, String(i + 1), x + 31, y + 32, 20, '#04121f', 'center', '800');
+
+    const lines = wrap(ctx, def.blurb, cardW - 44, 16, '600');
+    glowText(ctx, def.name, x + cardW / 2, y + 82, 21, afford ? COLORS.white : 'rgba(200,220,240,0.6)');
+    lines.forEach((line, k) => plainText(ctx, line, x + cardW / 2, y + 120 + k * 22, 16, afford ? 'rgba(180,225,255,0.9)' : 'rgba(150,175,200,0.7)', 'center', '600'));
+
+    coinGlyph(ctx, x + cardW / 2 - 34, y + cardH - 44, 9);
+    glowText(ctx, String(price), x + cardW / 2 - 14, y + cardH - 44, 28, afford ? COLORS.yellow : COLORS.red, 'left');
+    if (!afford) plainText(ctx, 'not enough coins', x + cardW / 2, y + cardH - 14, 14, 'rgba(255,120,140,0.85)', 'center', '700');
+  });
+
+  // timer bar
+  const f = Math.max(0, Math.min(1, o.timeLeft / o.total));
+  ctx.fillStyle = 'rgba(55,230,255,0.15)';
+  ctx.fillRect(W / 2 - 240, H - 74, 480, 8);
+  ctx.fillStyle = f < 0.3 ? COLORS.orange : COLORS.cyan;
+  ctx.fillRect(W / 2 - 240, H - 74, 480 * f, 8);
+  plainText(ctx, 'PRESS 1 2 3 TO BUY   ·   ENTER TO SKIP', W / 2, H - 40, 18, 'rgba(160,230,255,0.85)', 'center', '700');
+}
+
+export function drawAchievementCard(ctx: CanvasRenderingContext2D, score: number, rank: string, accuracy: number, reads: number, bestCombo: number, url: string, stage = ''): void {
   drawBackground(ctx, 3);
   ctx.strokeStyle = COLORS.cyan;
   ctx.lineWidth = 6;
   ctx.strokeRect(24, 24, W - 48, H - 48);
-  glowText(ctx, 'HOLD THE LINE', W / 2, 120, 84, COLORS.cyan);
-  glowText(ctx, rank, W / 2, 260, 120, COLORS.orange);
-  glowText(ctx, `${score} POINTS`, W / 2, 380, 70, COLORS.white);
-  glowText(ctx, `Accuracy ${accuracy}%   Reads ${reads}   Best combo x${bestCombo}`, W / 2, 470, 34, 'rgba(160,230,255,0.9)', 'center', '600');
-  glowText(ctx, url, W / 2, 620, 28, 'rgba(160,230,255,0.7)', 'center', '600');
+  glowText(ctx, 'HOLD THE LINE', W / 2, 110, 80, COLORS.cyan);
+  glowText(ctx, rank, W / 2, 250, 116, COLORS.orange);
+  glowText(ctx, `${score} POINTS`, W / 2, 370, 68, COLORS.white);
+  glowText(ctx, `Accuracy ${accuracy}%   Reads ${reads}   Best combo x${bestCombo}`, W / 2, 450, 32, 'rgba(160,230,255,0.9)', 'center', '600');
+  if (stage) glowText(ctx, stage, W / 2, 510, 28, COLORS.yellow, 'center', '700');
+  glowText(ctx, url, W / 2, 620, 26, 'rgba(160,230,255,0.7)', 'center', '600');
 }
 
-export { laneOf, laneShape };
+export { laneOf, laneShape, coinGlyph, plainText, wrap };

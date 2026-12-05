@@ -1,0 +1,407 @@
+import { Game, rankFor } from './sim/game';
+import { Bot, simulateBotRun } from './sim/bot';
+import { hashSeed } from './sim/rng';
+import type { Lane } from './sim/types';
+import { Sound } from './app/audio';
+import { announce, cleanInitials, insertEntry, loadBoard, qualifies, saveBoard, LB_KEY } from './app/leaderboard';
+import {
+  COLORS, H, W, LANE_X, burst, confetti, drawAchievementCard, drawBackground, drawGame, glowText, laneShape, newFx, updateFx, type Fx,
+} from './app/render';
+
+const params = new URLSearchParams(location.search);
+const KIOSK = params.get('kiosk') === '1';
+const VIEW = params.get('view');
+const FIXED_SEED = params.get('seed');
+const DAILY = params.get('daily') === '1';
+const COACH_SKILL = 0.4;
+
+const canvas = document.getElementById('game') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+canvas.width = W;
+canvas.height = H;
+if (KIOSK) document.body.classList.add('kiosk');
+
+function fit(): void {
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  canvas.style.width = `${W * s}px`;
+  canvas.style.height = `${H * s}px`;
+}
+window.addEventListener('resize', fit);
+fit();
+
+const sound = new Sound();
+let board = loadBoard();
+
+type Mode = 'attract' | 'play' | 'results' | 'paused';
+let mode: Mode = 'attract';
+let versus = false;
+let game: Game;
+let ghost: Game | null = null;
+let ghostBot: Bot | null = null;
+let ghostScore: number | null = null;
+let attractBot: Bot | null = null;
+let fx: Fx = newFx();
+let time = 0;
+let idle = 0;
+let resultsAge = 0;
+let initials = '';
+let saved = false;
+let seedUsed = 1;
+let runCount = 0;
+let beatCoach = false;
+let toast = '';
+let toastLife = 0;
+
+function pickSeed(): number {
+  if (FIXED_SEED !== null) return hashSeed(FIXED_SEED) % 100000;
+  if (DAILY) return hashSeed(new Date().toISOString().slice(0, 10)) % 100000;
+  return ((Date.now() ^ (runCount * 7919)) >>> 0) % 100000;
+}
+
+function makeGame(seed: number, players: number, attract: boolean): Game {
+  seedUsed = seed;
+  fx = newFx();
+  const g = new Game(seed, players, {
+    onWaveStart: () => sound.tick(),
+    onSmoke: () => { fx.smokeAge = 0; if (!attract) sound.smoke(); },
+    onBaitFlash: () => { fx.flashAge = 0; if (!attract) sound.flash(); },
+    onPing: () => { fx.pingAge = 0; if (!attract) sound.ping(); },
+    onLand: (_i, w, results) => {
+      fx.landAge = 0;
+      for (const r of results) {
+        const px = LANE_X[w.realLane];
+        if (r.outcome === 'correct') {
+          const p = g.players[r.player];
+          burst(fx, px, 560, r.clutch ? COLORS.yellow : COLORS.cyan, r.clutch ? 36 : 22);
+          fx.popups.push({ x: px + (r.player ? 40 : -40), y: 500, text: `+${r.gained}${r.read ? ' READ' : ''}${r.clutch ? ' CLUTCH' : ''}`, color: r.read ? COLORS.green : COLORS.white, life: 1.2 });
+          if (!attract) sound.good(p.combo);
+        } else {
+          fx.shake = 1;
+          fx.hitFlash = 1;
+          burst(fx, 640, 620, COLORS.red, 30, 320);
+          fx.popups.push({ x: 640, y: 560, text: 'CORE HIT', color: COLORS.red, life: 1.2 });
+          if (!attract) sound.bad();
+        }
+      }
+      // perfect heat flair
+      if (g.index % 4 === 0 && g.players.some((p) => p.alive && p.hits === 0)) {
+        confetti(fx);
+        fx.popups.push({ x: 640, y: 300, text: 'PERFECT HEAT +250', color: COLORS.yellow, life: 2 });
+        if (!attract) sound.win();
+      }
+    },
+    onOver: () => { if (!attract) finishRun(); },
+  });
+  return g;
+}
+
+function startPlay(vs: boolean): void {
+  versus = vs;
+  runCount++;
+  const seed = pickSeed();
+  game = makeGame(seed, vs ? 2 : 1, false);
+  mode = 'play';
+  idle = 0;
+  saved = false;
+  initials = '';
+  beatCoach = false;
+  ghost = null; ghostBot = null; ghostScore = null;
+  if (!vs) {
+    ghost = new Game(seed, 1);
+    ghostBot = new Bot(ghost, 0, COACH_SKILL, seed);
+    ghostScore = simulateBotRun(seed, COACH_SKILL).score;
+  }
+  sound.go();
+}
+
+function startAttract(): void {
+  mode = 'attract';
+  idle = 0;
+  const seed = pickSeed();
+  game = makeGame(seed, 1, true);
+  attractBot = new Bot(game, 0, 0.85, seed);
+  ghost = null; ghostBot = null; ghostScore = null;
+}
+
+function finishRun(): void {
+  mode = 'results';
+  resultsAge = 0;
+  idle = 0;
+  initials = '';
+  saved = false;
+  if (!versus && ghostScore !== null && game.players[0].score > ghostScore) {
+    beatCoach = true;
+    confetti(fx);
+    sound.win();
+  } else sound.over();
+}
+
+function saveScore(): void {
+  if (saved || versus) return;
+  const p = game.players[0];
+  if (qualifies(board, p.score)) {
+    board = insertEntry(board, { initials: cleanInitials(initials), score: p.score, rank: rankFor(p.score).title, at: Date.now() });
+    saveBoard(board);
+    announce();
+  }
+  saved = true;
+}
+
+// ---------- input ----------
+const held = new Set<string>();
+function pressAny(): void {
+  if (mode === 'attract') startPlay(false);
+}
+
+window.addEventListener('keydown', (e) => {
+  idle = 0;
+  const k = e.key;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(k)) e.preventDefault();
+  if (k === 'm' || k === 'M') { sound.muted = !sound.muted; flash(sound.muted ? 'MUTED' : 'SOUND ON'); return; }
+  if (VIEW) return;
+  if (mode === 'attract') {
+    if (k === 'v' || k === 'V') startPlay(true);
+    else startPlay(false);
+    return;
+  }
+  if (mode === 'play' && (k === 'p' || k === 'P' || k === 'Escape')) { mode = 'paused'; return; }
+  if (mode === 'paused' && (k === 'p' || k === 'P' || k === 'Escape' || k === 'Enter' || k === ' ')) { mode = 'play'; return; }
+  if (mode === 'results') {
+    if (!versus && !saved && qualifies(board, game.players[0].score)) {
+      if (/^[a-zA-Z]$/.test(k) && initials.length < 3) initials += k.toUpperCase();
+      else if (k === 'Backspace') initials = initials.slice(0, -1);
+      else if (k === 'Enter') saveScore();
+      return;
+    }
+    if (k === 's' || k === 'S') { downloadCard(); return; }
+    if (k === 'Enter' || k === ' ') { startPlay(versus); return; }
+    if (k === 'Escape') { startAttract(); return; }
+    return;
+  }
+  held.add(k);
+});
+window.addEventListener('keyup', (e) => held.delete(e.key));
+
+canvas.addEventListener('pointerdown', (e) => {
+  idle = 0;
+  sound.tick();
+  const r = canvas.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * W;
+  const y = ((e.clientY - r.top) / r.height) * H;
+  if (mode === 'attract') { startPlay(false); return; }
+  if (mode === 'paused') { mode = 'play'; return; }
+  if (mode === 'results') {
+    if (!versus && !saved && qualifies(board, game.players[0].score)) { if (!initials) initials = 'AAA'; saveScore(); return; }
+    if (y > 560 && x < 420) downloadCard();
+    else startPlay(versus);
+    return;
+  }
+  if (mode === 'play' && !versus) {
+    const lane = (x < 470 ? 0 : x < 810 ? 1 : 2) as Lane;
+    game.setTarget(0, lane);
+  }
+});
+
+function flash(t: string): void { toast = t; toastLife = 1.2; }
+
+function readInput(): void {
+  if (mode === 'attract' || mode === 'paused' || mode === 'results') return;
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((g): g is Gamepad => !!g) : [];
+  const padDir = (g: Gamepad | undefined): number => {
+    if (!g) return 0;
+    const ax = g.axes[0] ?? 0;
+    if (Math.abs(ax) > 0.35) return Math.sign(ax);
+    if (g.buttons[14]?.pressed) return -1;
+    if (g.buttons[15]?.pressed) return 1;
+    return 0;
+  };
+  const left = (keys: string[]): number => (keys.some((k) => held.has(k)) ? -1 : 0);
+  const right = (keys: string[]): number => (keys.some((k) => held.has(k)) ? 1 : 0);
+  if (versus) {
+    const d0 = left(['a', 'A']) + right(['d', 'D']) + padDir(pads[0]);
+    const d1 = left(['ArrowLeft']) + right(['ArrowRight']) + padDir(pads[1]);
+    game.setMove(0, d0);
+    game.setMove(1, d1);
+  } else {
+    const d = left(['a', 'A', 'ArrowLeft']) + right(['d', 'D', 'ArrowRight']) + padDir(pads[0]);
+    if (d !== 0) game.setMove(0, d);
+    else if (held.size === 0) game.setMove(0, 0);
+  }
+}
+
+// ---------- screens ----------
+function drawAttract(): void {
+  drawGame(ctx, game, null, fx, time, { versus: false, ghostScore: null });
+  ctx.fillStyle = 'rgba(4,8,20,0.55)';
+  ctx.fillRect(0, 0, W, H);
+  glowText(ctx, 'HOLD THE LINE', W / 2, 150, 112, COLORS.cyan);
+  glowText(ctx, 'Read the tells. Hold the lane. 90 seconds.', W / 2, 235, 34, COLORS.white, 'center', '600');
+  const items: [string, string][] = [['READ', 'smoke, pips, footsteps'], ['MOVE', 'A D or arrows or tap'], ['HOLD', 'be there when they land']];
+  items.forEach(([a, b], i) => {
+    const x = 240 + i * 400;
+    ctx.fillStyle = COLORS.cyan;
+    laneShape(ctx, i, x, 360, 30);
+    ctx.fill();
+    glowText(ctx, a, x, 430, 44, COLORS.white);
+    glowText(ctx, b, x, 475, 24, 'rgba(160,230,255,0.85)', 'center', '600');
+  });
+  const pulse = 0.6 + 0.4 * Math.sin(time * 4);
+  ctx.globalAlpha = pulse;
+  glowText(ctx, 'TAP OR PRESS ANY KEY TO PLAY', W / 2, 575, 52, COLORS.orange);
+  ctx.globalAlpha = 1;
+  glowText(ctx, 'V for two players', W / 2, 630, 24, 'rgba(160,230,255,0.7)', 'center', '600');
+  drawMiniBoard(W - 250, 40, 5);
+}
+
+function drawMiniBoard(x: number, y: number, n: number): void {
+  if (!board.length) return;
+  glowText(ctx, 'TOP SCORES', x, y, 22, COLORS.yellow, 'left');
+  board.slice(0, n).forEach((e, i) => glowText(ctx, `${i + 1}. ${e.initials}  ${e.score}`, x, y + 34 + i * 30, 22, COLORS.white, 'left', '600'));
+}
+
+function drawResults(): void {
+  drawBackground(ctx, time);
+  const p = game.players[0];
+  if (versus) {
+    const w = game.winner();
+    glowText(ctx, w === null ? 'DRAW' : `PLAYER ${w + 1} WINS`, W / 2, 130, 110, w === 1 ? COLORS.yellow : COLORS.cyan);
+    game.players.forEach((pl, i) => {
+      glowText(ctx, `P${i + 1}`, 320 + i * 640, 270, 40, i ? COLORS.yellow : COLORS.cyan);
+      glowText(ctx, String(pl.score), 320 + i * 640, 350, 90, COLORS.white);
+      glowText(ctx, `${pl.correct}/${pl.waves} held   best x${Math.min(5, 1 + Math.floor(pl.bestCombo / 2))}`, 320 + i * 640, 430, 28, 'rgba(160,230,255,0.9)', 'center', '600');
+    });
+    glowText(ctx, 'ENTER play again   ESC menu', W / 2, 600, 36, COLORS.orange);
+    drawParticlesOnly();
+    return;
+  }
+  const rank = rankFor(p.score);
+  const acc = p.waves ? Math.round((p.correct / p.waves) * 100) : 0;
+  glowText(ctx, rank.title, W / 2, 110, 110, COLORS.orange);
+  glowText(ctx, rank.blurb, W / 2, 185, 30, COLORS.white, 'center', '600');
+  glowText(ctx, String(p.score), W / 2, 275, 100, COLORS.white);
+  glowText(ctx, `Accuracy ${acc}%    Reads ${p.reads}    Best combo x${Math.min(5, 1 + Math.floor(p.bestCombo / 2))}    Clutches ${p.clutches}`, W / 2, 350, 28, 'rgba(160,230,255,0.95)', 'center', '600');
+  if (beatCoach) glowText(ctx, 'BEAT THE COACH', W / 2, 400, 44, '#c9b6ff');
+  else if (ghostScore !== null) glowText(ctx, `Coach scored ${ghostScore}`, W / 2, 400, 28, '#c9b6ff', 'center', '600');
+  const entering = !saved && qualifies(board, p.score);
+  if (entering) {
+    const shown = (initials + '___').slice(0, 3).split('').join(' ');
+    glowText(ctx, 'NEW HIGH SCORE: TYPE 3 LETTERS, ENTER', W / 2, 480, 30, COLORS.yellow);
+    glowText(ctx, shown, W / 2, 550, 72, COLORS.white);
+    glowText(ctx, 'initials only, no personal data', W / 2, 610, 20, 'rgba(160,230,255,0.6)', 'center', '600');
+  } else {
+    ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 4);
+    glowText(ctx, 'PLAY AGAIN: ENTER OR TAP', W / 2, 520, 50, COLORS.orange);
+    ctx.globalAlpha = 1;
+    glowText(ctx, 'S saves a score card image', W / 2, 590, 22, 'rgba(160,230,255,0.7)', 'center', '600');
+  }
+  drawMiniBoard(40, 40, 10);
+  glowText(ctx, `seed ${seedUsed}`, W - 20, H - 14, 16, 'rgba(160,230,255,0.4)', 'right', '600');
+  drawParticlesOnly();
+}
+
+function drawParticlesOnly(): void {
+  for (const q of fx.particles) {
+    ctx.globalAlpha = Math.max(0, q.life / q.max);
+    ctx.fillStyle = q.color;
+    ctx.fillRect(q.x, q.y, q.size, q.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawPaused(): void {
+  ctx.fillStyle = 'rgba(4,8,20,0.7)';
+  ctx.fillRect(0, 0, W, H);
+  glowText(ctx, 'PAUSED', W / 2, H / 2 - 20, 110, COLORS.cyan);
+  glowText(ctx, 'P, Esc or tap to resume', W / 2, H / 2 + 60, 30, COLORS.white, 'center', '600');
+}
+
+function drawBoardView(): void {
+  drawBackground(ctx, time);
+  glowText(ctx, 'LIVE LEADERBOARD', W / 2, 90, 90, COLORS.cyan);
+  if (!board.length) glowText(ctx, 'No scores yet. Be the first.', W / 2, 360, 48, COLORS.white, 'center', '600');
+  board.forEach((e, i) => {
+    const y = 190 + i * 50;
+    const col = i === 0 ? COLORS.yellow : COLORS.white;
+    glowText(ctx, String(i + 1).padStart(2, ' '), 330, y, 38, col, 'right');
+    glowText(ctx, e.initials, 400, y, 40, col, 'left');
+    glowText(ctx, e.rank, 600, y, 28, 'rgba(160,230,255,0.85)', 'left', '600');
+    glowText(ctx, String(e.score), 950, y, 40, col, 'right');
+  });
+}
+
+function downloadCard(): void {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const cx = c.getContext('2d') as CanvasRenderingContext2D;
+  const p = game.players[0];
+  const acc = p.waves ? Math.round((p.correct / p.waves) * 100) : 0;
+  drawAchievementCard(cx, p.score, rankFor(p.score).title, acc, p.reads, Math.min(5, 1 + Math.floor(p.bestCombo / 2)), location.origin + location.pathname);
+  const a = document.createElement('a');
+  a.download = 'hold-the-line-card.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+  flash('CARD SAVED');
+}
+
+// ---------- loop ----------
+const STEP = 1 / 120;
+let acc = 0;
+let last = performance.now();
+
+function frame(now: number): void {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  time += dt;
+  if (toastLife > 0) toastLife -= dt;
+
+  if (VIEW === 'leaderboard') {
+    drawBoardView();
+    requestAnimationFrame(frame);
+    return;
+  }
+
+  if (mode === 'play') {
+    readInput();
+    acc += dt;
+    while (acc >= STEP) {
+      game.step(STEP);
+      if (ghost && ghostBot) { ghostBot.update(); ghost.step(STEP); }
+      acc -= STEP;
+    }
+  } else if (mode === 'attract') {
+    idle += dt;
+    acc += dt;
+    while (acc >= STEP) {
+      attractBot?.update();
+      game.step(STEP);
+      acc -= STEP;
+    }
+    if (game.phase === 'over') startAttract();
+  } else if (mode === 'results') {
+    resultsAge += dt;
+    idle += dt;
+    if (KIOSK && resultsAge > 30) startAttract();
+    else if (!KIOSK && idle > 60) startAttract();
+  }
+  updateFx(fx, dt);
+
+  if (mode === 'attract') drawAttract();
+  else if (mode === 'results') drawResults();
+  else {
+    drawGame(ctx, game, ghost, fx, time, { versus, ghostScore });
+    if (mode === 'paused') drawPaused();
+  }
+  if (toastLife > 0) glowText(ctx, toast, W / 2, 680, 28, COLORS.yellow);
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('storage', (e) => { if (e.key === LB_KEY) board = loadBoard(); });
+try { new BroadcastChannel('htl').onmessage = () => { board = loadBoard(); }; } catch { /* optional */ }
+window.addEventListener('blur', () => { if (mode === 'play') mode = 'paused'; });
+if (KIOSK && document.documentElement.requestFullscreen) {
+  window.addEventListener('pointerdown', () => { void document.documentElement.requestFullscreen().catch(() => undefined); }, { once: true });
+}
+void pressAny;
+if (VIEW !== 'leaderboard') startAttract();
+canvas.focus();
+requestAnimationFrame(frame);

@@ -220,9 +220,9 @@ export interface RankInfo {
 }
 
 export function rankFor(score: number): RankInfo {
-  if (score >= 3400) return { title: 'ORACLE', blurb: 'You saw it before they did.' };
-  if (score >= 2400) return { title: 'HEAD COACH', blurb: 'Every call landed.' };
-  if (score >= 1500) return { title: 'ANALYST', blurb: 'Sharp reads under pressure.' };
-  if (score >= 700) return { title: 'SCOUT', blurb: 'You are starting to see the tells.' };
+  if (score >= 6000) return { title: 'ORACLE', blurb: 'You saw it before they did.' };
+  if (score >= 4500) return { title: 'HEAD COACH', blurb: 'Every call landed.' };
+  if (score >= 3000) return { title: 'ANALYST', blurb: 'Sharp reads under pressure.' };
+  if (score >= 1500) return { title: 'SCOUT', blurb: 'You are starting to see the tells.' };
   return { title: 'ROOKIE', blurb: 'Watch the smoke. Trust the pips.' };
 }

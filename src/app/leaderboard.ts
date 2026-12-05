@@ -23,7 +23,19 @@ export function qualifies(list: Entry[], score: number): boolean {
   return score > 0 && (list.length < LB_SIZE || score > list[list.length - 1].score);
 }
 
-export function loadBoard(store: Pick<Storage, 'getItem'> = localStorage): Entry[] {
+/** Storage can throw just by being touched (sandboxed frames, private mode). Fall back to memory. */
+const memory: Record<string, string> = {};
+function safeStore(): Pick<Storage, 'getItem' | 'setItem'> {
+  try {
+    const s = window.localStorage;
+    s.getItem(LB_KEY);
+    return s;
+  } catch {
+    return { getItem: (k: string) => memory[k] ?? null, setItem: (k: string, v: string) => void (memory[k] = v) };
+  }
+}
+
+export function loadBoard(store: Pick<Storage, 'getItem'> = safeStore()): Entry[] {
   try {
     const raw = store.getItem(LB_KEY);
     if (!raw) return [];
@@ -38,7 +50,7 @@ export function loadBoard(store: Pick<Storage, 'getItem'> = localStorage): Entry
   }
 }
 
-export function saveBoard(list: Entry[], store: Pick<Storage, 'setItem'> = localStorage): void {
+export function saveBoard(list: Entry[], store: Pick<Storage, 'setItem'> = safeStore()): void {
   try {
     store.setItem(LB_KEY, JSON.stringify(list));
   } catch {

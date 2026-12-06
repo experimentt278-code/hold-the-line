@@ -14,6 +14,7 @@ Hold the Line is a TypeScript, canvas-2D booth game with no runtime dependencies
 | Vite | Dev server and single-page build | `vite.config.ts`, `npm run build` |
 | Vitest | 58 tests: determinism, scoring, strikes, parries, wave types, boss, missions, upgrades, balance, leaderboard | `src/**/*.test.ts` |
 | GitHub Actions | Test, build and deploy on every push | `.github/workflows/deploy.yml` |
+| Kotlin 2.1 / JVM 11 | Independent balance lab: re-reads the exported golden runs and re-asserts 14 invariants in a second language | `tools/balancelab/BalanceLab.kt`, `docs/balance-golden.json` |
 
 ## What Junie was good at, and where it was not
 Junie is strong on small tasks with a hard success test: "write this test file, run vitest and tsc, report". It is weak on game feel, which needs a human or an agent looking at screenshots and iterating on numbers. The first attempt to have it write the simulation from a spec was dropped: the small model's output was not good enough for the core engine, and it once reported "all tests passed" before making a change. Every Junie result was re-verified by running the tests.
@@ -24,10 +25,16 @@ Junie is strong on small tasks with a hard success test: "write this test file, 
 - Session length is a test, not a hope: a full run must stay under 180 seconds.
 - Every visual claim in the docs was checked by screenshotting the running build and reading the image, not by trusting the code.
 
+## Two implementations, one truth
+`npm run export:golden` writes 280 bot runs (7 skill levels x 40 seeds) to `docs/balance-golden.json`. The Kotlin lab in `tools/balancelab` parses that file with its own JSON reader and re-checks the invariants the TypeScript engine claims: hit and stage ceilings, boss phases only in the last stage, one grade per cleared stage, read/correct/wave ordering, median score rising with skill, and identical replays of the same seed. It prints a PASS/FAIL line per invariant and exits non-zero on drift. Last run: 14/14 pass, exit 0.
+
+That lab already earned its place: its first run failed on an invariant I had written wrong (`correct <= reads`), which forced a check of what `reads` actually counts. It counts only early reads inside the grace window, so the true ordering is `reads <= correct <= waves`, and the engine was right. The failure was in the test, and it is now stated correctly in both files.
+
 ## Not claimed
 - No JetBrains IDE (no Rider, no IntelliJ) was used: this was built headless.
 - No Qodana or static-analysis run is claimed yet. If the repo is published, adding a Qodana check to CI is the plan, and this file will say when it has actually run.
 - No asset was copied from another game: all art is drawn with canvas paths, all audio is synthesised with WebAudio oscillators and noise buffers.
 
 ## Next
-A small Kotlin/JVM balance lab (Kotlin being JetBrains' language) that reads a golden run exported by the TypeScript engine and re-checks the scoring invariants independently. It is only worth adding if it runs and fails loudly on drift; otherwise the honest answer is that TypeScript plus Vitest is the whole toolchain.
+- Wire the Kotlin lab into CI once the repo is public, so the cross-language check runs on every push.
+- Add a Qodana (JetBrains static analysis) job at the same time, and only then list it here.

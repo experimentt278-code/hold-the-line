@@ -21,10 +21,17 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'coinBonus', name: 'COIN MAGNET', blurb: '+1 coin for every wave you hold', cost: 5, max: 2 },
   { id: 'scoreChip', name: 'SCORE CHIP', blurb: '+20% score for the rest of the run', cost: 6, max: 3 },
   { id: 'medKit', name: 'MED KIT', blurb: 'Repair one Core hit right now', cost: 3, max: 99 },
+  { id: 'focusCap', name: 'FOCUS CELL', blurb: '+1 STRIKE charge you can hold', cost: 6, max: 2 },
+  { id: 'parryWindow', name: 'PARRY PLATE', blurb: 'Parry window +0.18 s', cost: 4, max: 2 },
+  { id: 'strikePower', name: 'BREACH ROUND', blurb: '+40% score when a strike breaks a push', cost: 5, max: 2 },
+  { id: 'focusGain', name: 'READ ANTENNA', blurb: 'Every early read banks 2 focus instead of 1', cost: 5, max: 1 },
 ];
 
 export function newUpgradeState(): UpgradeState {
-  return { extraHit: 0, comboShield: 0, clutchWindow: 0, readWindow: 0, coinBonus: 0, scoreChip: 0 };
+  return {
+    extraHit: 0, comboShield: 0, clutchWindow: 0, readWindow: 0, coinBonus: 0, scoreChip: 0,
+    focusCap: 0, parryWindow: 0, strikePower: 0, focusGain: 0,
+  };
 }
 
 export function upgradeLevel(u: UpgradeState, id: UpgradeId): number {

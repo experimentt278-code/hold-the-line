@@ -1,6 +1,6 @@
 # Hold the Line
 
-A booth arcade game: three lanes, one Core, ninety seconds of reading fakes. Five stages, coins to spend on upgrades between stages, missions that pay bonuses, and a two-player mode on one keyboard.
+A booth arcade game: three lanes, one Core, two and a half minutes of reading fakes. Six stages ending in a three-phase boss, focus charges you spend on strikes, parries against armour, coins to spend on upgrades between stages, stage grades, missions that pay bonuses, and a two-player mode on one keyboard.
 
 Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3 (Event Mini Game). It runs in any modern browser with no install, no account, no network call and no data collected. All names, art and sound are original and generated in code.
 
@@ -8,7 +8,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3 (Event 
 
 - Solo: tap or press any key on the attract screen.
 - Two players on one screen: press **V** on the attract screen (P1 A/D, P2 arrows).
-- Controls: **A / D** or **arrow keys** (hold to slide), tap a lane on touch screens, or a gamepad stick or d-pad. **P** or **Esc** pauses, **M** mutes.
+- Controls: **A / D** or **arrow keys** (hold to slide), tap a lane on touch screens, or a gamepad stick or d-pad. **SPACE** strikes or parries. **P** or **Esc** pauses, **M** mutes.
 - Between stages: **1 / 2 / 3** buys an upgrade, **Enter** skips. The screen moves on by itself after 8 seconds.
 - Press **S** on the results screen to save a score card image.
 
@@ -20,29 +20,44 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3 (Event 
 | Buy pips | 1 to 3 orange diamonds on top of a lane | heavy buy is likely real, light buy is usually a fake |
 | Footsteps | white ripples that flicker | noise, can be a lure |
 | Intel ping | green crosshair | an exact read, short window |
+| Second smoke | two identical puffs | a split: the buy pips are the only truth, heavy pips are real |
+| Sidestep arrow | violet chevrons and label | a flanker moves: strike it before it goes, or follow it |
+| Hard flash, no smoke | one bright flash | a rush: 2.7 seconds, get there now |
+| Plate ring | violet dashed ring and closing circle | armoured: holding works, a SPACE parry in the last half second pays more |
 
 Every tell has a shape as well as a colour, so the game does not rely on colour alone.
 
 ## Stages
 
-Five stages, three waves each. A clean run is about two minutes ten; most runs end earlier.
+Six stages, three waves each. A clean run is about two minutes twenty-eight; most runs end earlier.
 
 | Stage | Name | What changes |
 | --- | --- | --- |
 | 1 | FIRST BLOOD | straight pushes, intel pings are common |
 | 2 | BAIT & SWITCH | fakes appear more often |
-| 3 | DARK MAP | pings almost gone, read the buy pips |
-| 4 | DOUBLE FEINT | every wave has a bait, waves are faster |
-| 5 | FINAL STAND | fastest pushes, scores count 1.5x |
+| 3 | DARK MAP | splits: two smokes, only the pips are true |
+| 4 | BREACH | rushes and armoured pushes, parries matter |
+| 5 | DOUBLE FEINT | flankers that sidestep, everything faster |
+| 6 | LAST STAND | the boss: three phases, each harder than the last |
+
+## Focus, strikes and parries
+
+- **Focus** charges sit under the coin counter. Early reads, parries and stage clears bank them; FOCUS CELL upgrades raise the cap.
+- **Strike (SPACE)** spends one charge: if the squad is in your lane at that moment the push is broken before it lands, worth 180 x combo x stage plus 2 coins. Miss and the charge is gone and the push still lands.
+- **Parry (SPACE)** inside the last half second of an armoured push pays +120 base, +1 focus and +1 coin. Holding without a parry still counts.
+
+## Run modifiers
+
+One is rolled from the seed and named in the HUD: **CLEAR SKIES** (none), **FOG** (buy pips hidden; splits never appear under fog), **BLACKOUT** (no footstep ripples), **SURGE** (12% faster), **MIRROR** (fake flashes also fire in the real lane).
 
 ## Coins, upgrades and missions
 
 - **Coins** are earned in play: 1 per wave held, +1 for an early read, +1 for a clutch, +2 for clearing a stage. They exist only inside a run. There is nothing to buy with real money and nothing to cash out.
 - **Missions**: three per stage, rolled from the run seed (land reads, land clutches, hold four in a row, take no hits, hold every wave, win the first wave). Each pays 2 to 3 coins; clearing all three pays a 3 coin bonus.
-- **Upgrades** are bought at the loadout screen between stages, one per stage: Reinforced Core (+1 hit), Combo Shield, Clutch Grip, Read Window, Coin Magnet, Score Chip, Med Kit. Three are offered, cheapest first, and the shelf is deterministic from the seed.
+- **Upgrades** are bought at the loadout screen between stages, one per stage from eleven: Reinforced Core (+1 hit), Combo Shield, Clutch Grip, Read Window, Coin Magnet, Score Chip, Med Kit, Focus Cell (+1 charge), Parry Plate (+0.18 s), Breach Round (+40% strike score), Read Antenna (reads bank 2 focus). Three are offered, cheapest first, and the shelf is deterministic from the seed.
 
 ## Scoring
-Correct hold +100, early read +50, clutch rotation +40, combo multiplier up to x5, +250 for a clean stage, all multiplied by the stage score multiplier and any Score Chip. Three Core hits end the run (more with Reinforced Core). Ranks: Rookie, Scout, Analyst, Head Coach, Oracle. A built-in **Ghost Coach** (a bot on the same seed, upgrades included) plays beside you; beat its score for the "Beat the Coach" badge.
+Correct hold +100, early read +50, clutch rotation +40, parry +120, strike break +180, boss phase +400, boss kill +1500, combo multiplier up to x5, +250 for a clean stage, all multiplied by the stage score multiplier and any Score Chip. Every stage is graded S to C and grades pay coins. Three Core hits end the run (more with Reinforced Core). Ranks: Rookie, Scout, Analyst, Head Coach, Oracle (2800 / 6000 / 9500 / 14000). A built-in **Ghost Coach** (a bot on the same seed, upgrades included) plays beside you; beat its score for the "Beat the Coach" badge.
 
 ## Booth setup
 - `?kiosk=1`: fullscreen on first tap, hidden cursor, no scrollbars, auto-restart 30 s after results.
@@ -54,7 +69,7 @@ Correct hold +100, early read +50, clutch rotation +40, combo multiplier up to x
 
 ```
 npm ci
-npm test        # vitest: sim, missions, upgrades, stages, balance, leaderboard
+npm test        # vitest: 58 tests across sim, v3 mechanics, missions, upgrades, stages, balance, leaderboard
 npm run build   # tsc --noEmit && vite build
 npx vite preview
 ```

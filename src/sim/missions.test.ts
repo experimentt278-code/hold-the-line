@@ -4,7 +4,7 @@ import { MISSION_POOL, missionDone, missionPayout, missionProgress, rollMissions
 import type { StageStats } from './types';
 
 const stats = (over: Partial<StageStats> = {}): StageStats => ({
-  hits: 0, correct: 0, waves: 0, reads: 0, clutches: 0, bestCombo: 0, firstWaveCorrect: false, ...over,
+  hits: 0, correct: 0, waves: 0, reads: 0, clutches: 0, parries: 0, strikes: 0, bestCombo: 0, firstWaveCorrect: false, ...over,
 });
 
 describe('missions', () => {

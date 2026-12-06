@@ -1,3 +1,47 @@
+# Change list v3: deeper run, a boss, strikes, parries, grades, run modifiers
+
+Built by the building agent. Junie's two earlier contributions are unchanged (the extra test file and the deploy workflow draft).
+
+## Why this round
+Mo's note was that the game was too simple: a two-key reaction loop. So this round adds decision depth on three axes (what to spend, when to commit, what to read), a real ending, and a reason to replay the same cabinet.
+
+## New mechanics
+- **FOCUS and STRIKE.** You hold focus charges (1 to start, up to 4 with upgrades). SPACE fires a strike up your lane. If the squad is in that lane at that moment, the push is **broken**: it never lands, it scores 180 x combo x stage, pays 2 coins and counts as held. Miss and the charge is gone while the push still lands. Early reads bank focus, so reading early is now worth more than reacting.
+- **PARRY.** Armoured pushes show a violet plate ring. Holding the lane still works, but SPACE inside the last half second (0.45 s, +0.18 s per upgrade) is a parry: +120 base score, +1 focus, +1 coin. A new skill axis: timing, not just reading.
+- **WAVE TYPES.** push, split (two identical smokes, only the buy pips tell the truth), flanker (announced sidestep: strike it before it moves or follow it), rush (2.7 s, one hard flash, no smoke), boss.
+- **Run modifier.** One rolled from the seed and shown in the HUD: FOG (pips hidden, and split waves never appear because they would be unreadable), BLACKOUT (no footsteps), SURGE (12% faster), MIRROR (the fake flash also fires in the real lane), or CLEAR SKIES.
+- **Grades.** Every stage is graded S to C from accuracy plus at least one read, parry or strike. S pays 4 coins, A 2, B 1.
+
+## Structure
+- Six stages of three waves, 18 waves, clean run about 2 minutes 28 seconds including loadouts (tested under 180 s for several seeds).
+- Stage 6 is **LAST STAND**: three boss phases (fast armoured push, double smoke, sidestepping rush). Breaking all three pays a 1500 point kill bonus and a boss-broken result screen.
+- Between stages: 6.5 s loadout, one upgrade, now from a pool of eleven.
+
+## Upgrades added
+FOCUS CELL (+1 charge held), PARRY PLATE (+0.18 s), BREACH ROUND (+40% strike score), READ ANTENNA (reads bank 2 focus). The existing seven are unchanged.
+
+## Missions added
+Land a parry, break a push with a strike, finish the stage with an S. Pool is nine, three rolled per stage, stage one never asks for a perfect stage or an S.
+
+## Rendering and feel
+- Two identical smoke puffs for a split; a violet SIDESTEP chevron and label for a flanker; a hard white flash for a rush; a closing PARRY ring on armoured pushes; a strike beam up your lane.
+- Focus charges as diamonds under the coin counter, a LAST STAND boss bar with three phase segments, and the run modifier named in the HUD.
+- New sounds: strike, break, parry, sidestep, boss roar, boss fanfare. All synthesised, no files, no network.
+- Results screen now shows parries, strikes, stage grades and the boss badge. Loadout shows the grade you just earned.
+
+## Booth constraints kept
+Offline, no accounts, no data collected, deterministic seeds, kiosk mode, local leaderboard, two-player mode (versus has no strikes: pure reading duel). Session stays under three minutes.
+
+## Tests
+58 tests in 8 files, all passing. New coverage: strike break / miss / no charge / versus refusal, parry scoring, flanker landing lane, split pips are always the real lane, fog never produces an unreadable split, modifier determinism, boss kill bonus, grade thresholds, focus cap, session length under 180 s, skilled bot beats guessing bot.
+`npx tsc --noEmit` clean, `vite build` clean.
+
+## Known issue
+On the hosted File page the game canvas sits in a short iframe window, so the page shows a cropped view of the board. The game itself is fine at full size (verified in a standalone tab at 1280x720 and 968x545 inside the iframe). Next round: give the game its own top-level File page instead of a card embed.
+
+
+---
+
 # Change list: missions, upgrades, stages, UI polish
 
 All of this was built by the building agent (a general coding agent), not by Junie. Junie's two contributions are still the extra test file and the deploy workflow draft described in AI_SHOWCASE.md.

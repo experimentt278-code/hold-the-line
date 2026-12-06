@@ -1,5 +1,5 @@
 import { Rng } from './rng';
-import type { Lane, Plan, Wave } from './types';
+import type { Lane, Modifier, Plan, Wave, WaveType } from './types';
 
 /** One stage of the run. Stages are the difficulty curve and the level structure. */
 export interface StageDef {
@@ -14,14 +14,19 @@ export interface StageDef {
   ping: number;
   /** Score multiplier applied to everything scored in this stage. */
   scoreMult: number;
+  /** One entry per wave: what kind of push it is. */
+  mix: WaveType[];
+  /** Chance a push wave is armoured (a parry opportunity). */
+  parry: number;
 }
 
 export const STAGES: StageDef[] = [
-  { name: 'FIRST BLOOD', tagline: 'Straight pushes. Learn the tells.', waves: 3, duration: 7.0, bait: 0.35, ping: 0.9, scoreMult: 1.0 },
-  { name: 'BAIT & SWITCH', tagline: 'Fakes now. Trust the smoke, not the noise.', waves: 3, duration: 6.2, bait: 0.8, ping: 0.6, scoreMult: 1.0 },
-  { name: 'DARK MAP', tagline: 'Intel pings are gone. Read the pips.', waves: 3, duration: 5.6, bait: 0.95, ping: 0.12, scoreMult: 1.1 },
-  { name: 'DOUBLE FEINT', tagline: 'Every wave has a fake. Only the smoke is true.', waves: 3, duration: 5.0, bait: 1.0, ping: 0.0, scoreMult: 1.2 },
-  { name: 'FINAL STAND', tagline: 'Fastest pushes of the run. Hold it.', waves: 3, duration: 4.4, bait: 1.0, ping: 0.0, scoreMult: 1.5 },
+  { name: 'FIRST BLOOD', tagline: 'Straight pushes. Learn the tells.', waves: 3, duration: 7.0, bait: 0.35, ping: 0.9, scoreMult: 1.0, mix: ['push', 'push', 'push'], parry: 0 },
+  { name: 'BAIT & SWITCH', tagline: 'Fakes now. Trust the smoke, not the noise.', waves: 3, duration: 6.2, bait: 0.85, ping: 0.55, scoreMult: 1.0, mix: ['push', 'push', 'push'], parry: 0 },
+  { name: 'DARK MAP', tagline: 'Two smokes. Only the pips are true.', waves: 3, duration: 5.6, bait: 0.95, ping: 0.1, scoreMult: 1.1, mix: ['push', 'split', 'push'], parry: 0 },
+  { name: 'BREACH', tagline: 'Armour wants a parry. Rushes give you nothing.', waves: 3, duration: 5.0, bait: 0.9, ping: 0, scoreMult: 1.2, mix: ['split', 'rush', 'push'], parry: 1 },
+  { name: 'DOUBLE FEINT', tagline: 'It sidesteps. Strike it before it moves.', waves: 3, duration: 4.6, bait: 1.0, ping: 0, scoreMult: 1.4, mix: ['flanker', 'push', 'rush'], parry: 1 },
+  { name: 'LAST STAND', tagline: 'Three moves. Break all three.', waves: 3, duration: 5.4, bait: 1.0, ping: 0, scoreMult: 1.6, mix: ['boss', 'boss', 'boss'], parry: 0 },
 ];
 
 /** Number of stages in a run. Kept as HEATS so older imports still mean "difficulty tiers". */
@@ -31,48 +36,141 @@ export const WAVES_PER_HEAT = 3;
 /** Seconds between waves. */
 export const REST = 1.1;
 /** Seconds the between-stage loadout screen waits before continuing on its own. */
-export const LOADOUT_TIME = 8;
+export const LOADOUT_TIME = 6.5;
+/** Seconds a rush wave lasts. */
+export const RUSH_TIME = 2.7;
+/** Seconds each boss phase lasts, hardest last. */
+export const BOSS_TIMES = [5.6, 5.0, 4.4];
 
-function makeWave(rng: Rng, stage: number, prevReal: Lane | null): Wave {
-  const def = STAGES[stage];
-  const duration = def.duration;
-  // avoid the same real lane three times in a row feeling scripted: bias away from prev
+/** One modifier per run, rolled from the seed. Deterministic, mild, and announced up front. */
+export function modifierFor(seed: number): Modifier {
+  const r = new Rng(seed ^ 0x51ed270b);
+  const pool: Modifier[] = ['none', 'none', 'fog', 'blackout', 'surge', 'mirror'];
+  return pool[r.int(pool.length)];
+}
+
+/** The lane the push lands in: a flanker lands where it sidestepped to. */
+export function landLane(w: Wave): Lane {
+  return w.shiftLane !== null ? w.shiftLane : w.realLane;
+}
+
+/** The lane the squad is in at time t: a flanker is still in its first lane before it moves. */
+export function laneAt(w: Wave, t: number): Lane {
+  return w.shiftLane !== null && t >= w.shiftAt ? w.shiftLane : w.realLane;
+}
+
+function pickLane(rng: Rng, prevReal: Lane | null): Lane {
   let real = rng.int(3) as Lane;
   if (prevReal !== null && real === prevReal && rng.chance(0.55)) real = ((real + 1 + rng.int(2)) % 3) as Lane;
-  const hasBait = rng.chance(def.bait);
-  let bait: Lane | null = null;
-  if (hasBait) {
-    const others = ([0, 1, 2] as Lane[]).filter((l) => l !== real);
-    bait = others[rng.int(2)];
+  return real;
+}
+
+function otherLane(rng: Rng, lane: Lane): Lane {
+  const others = ([0, 1, 2] as Lane[]).filter((l) => l !== lane);
+  return others[rng.int(2)];
+}
+
+function makeWave(rng: Rng, stage: number, type: WaveType, modifier: Modifier, prevReal: Lane | null): Wave {
+  const def = STAGES[stage];
+  const fast = modifier === 'surge' ? 0.88 : 1;
+  const real = pickLane(rng, prevReal);
+  const base: Wave = {
+    type,
+    duration: def.duration * fast,
+    realLane: real,
+    baitLane: null,
+    smokeAt: 0,
+    baitFlashAt: -1,
+    pingAt: -1,
+    buy: [1 + rng.int(2), 1 + rng.int(2), 1 + rng.int(2)],
+    noisePhase: [rng.range(0, 6.28), rng.range(0, 6.28), rng.range(0, 6.28)],
+    heat: stage,
+    shiftLane: null,
+    shiftAt: -1,
+    doubleSmoke: false,
+    parry: false,
+    bossPhase: -1,
+    mirrorFlash: false,
+  };
+
+  if (type === 'rush') {
+    base.duration = RUSH_TIME * fast;
+    // a rush has no smoke: one bright flash, and only on some waves a bait
+    if (rng.chance(0.3)) base.baitLane = otherLane(rng, real);
+  } else if (type === 'boss') {
+    base.bossPhase = 0; // set per wave in buildPlan
+    base.duration = BOSS_TIMES[0] * fast;
+    base.baitLane = otherLane(rng, real);
+  } else if (rng.chance(def.bait) || type === 'split') {
+    base.baitLane = otherLane(rng, real);
   }
-  const smokeAt = duration * rng.range(0.42, 0.55);
-  const baitFlashAt = bait === null ? -1 : duration * rng.range(0.28, 0.5);
-  const pingAt = rng.chance(def.ping) ? duration - rng.range(1.0, 1.5) : -1;
+
+  if (type === 'split') {
+    base.doubleSmoke = true;
+    if (base.baitLane === null) base.baitLane = otherLane(rng, real);
+  }
+
+  if (type === 'flanker') {
+    base.shiftLane = otherLane(rng, real);
+    base.shiftAt = base.duration * rng.range(0.58, 0.68);
+  }
+
+  if (type === 'push' && rng.chance(def.parry)) base.parry = true;
+  if (type === 'boss') base.parry = true;
+
+  // smoke timing: the strongest tell, mid wave
+  base.smokeAt = base.duration * rng.range(0.42, 0.55);
+  if (type === 'rush') base.smokeAt = base.duration * 0.35;
+  if (base.baitLane !== null) base.baitFlashAt = base.duration * rng.range(0.28, 0.5);
+  base.pingAt = rng.chance(def.ping) ? base.duration - rng.range(1.0, 1.5) : -1;
 
   // Buy indicator: the real squad is usually heavier, the bait squad usually lighter.
-  const buy: [number, number, number] = [1 + rng.int(2), 1 + rng.int(2), 1 + rng.int(2)];
-  if (rng.chance(0.75)) buy[real] = 3;
-  if (bait !== null && rng.chance(0.7)) buy[bait] = Math.min(buy[bait], 2);
+  if (rng.chance(0.75)) base.buy[real] = 3;
+  if (base.baitLane !== null && rng.chance(0.7)) base.buy[base.baitLane] = Math.min(base.buy[base.baitLane], 2);
+  // a split is decided by the pips, so the real lane is always the heavy one
+  if (type === 'split' && base.baitLane !== null) {
+    base.buy[real] = 3;
+    base.buy[base.baitLane] = 1 + rng.int(2);
+  }
 
-  const noisePhase: [number, number, number] = [rng.range(0, 6.28), rng.range(0, 6.28), rng.range(0, 6.28)];
-  return { duration, realLane: real, baitLane: bait, smokeAt, baitFlashAt, pingAt, buy, noisePhase, heat: stage };
+  base.mirrorFlash = modifier === 'mirror' && base.baitLane !== null;
+  return base;
 }
 
 /** Build the full deterministic plan for a run: the same seed always gives the same plan. */
 export function buildPlan(seed: number): Plan {
   const rng = new Rng(seed);
+  const modifier = modifierFor(seed);
   const heats: Wave[][] = [];
   let prev: Lane | null = null;
   for (let s = 0; s < STAGES.length; s++) {
+    const def = STAGES[s];
     const waves: Wave[] = [];
-    for (let w = 0; w < STAGES[s].waves; w++) {
-      const wave = makeWave(rng, s, prev);
-      prev = wave.realLane;
+    for (let w = 0; w < def.waves; w++) {
+      let type = def.mix[w % def.mix.length];
+      // Fog hides the pips, and a split can only be read from the pips: never ask for the impossible.
+      if (type === 'split' && modifier === 'fog') type = 'push';
+      const wave = makeWave(rng, s, type, modifier, prev);
+      if (wave.type === 'boss') {
+        wave.bossPhase = w;
+        wave.duration = BOSS_TIMES[w % BOSS_TIMES.length] * (modifier === 'surge' ? 0.88 : 1);
+        wave.smokeAt = wave.duration * (0.42 + w * 0.03);
+        // boss phases escalate: phase 2 sidesteps, phase 1 double smoke, phase 0 is a fast push
+        if (w === 1) {
+          wave.doubleSmoke = true;
+          wave.baitLane = wave.baitLane ?? otherLane(new Rng(seed ^ (s * 977 + w)), wave.realLane);
+        }
+        if (w === 2) {
+          wave.shiftLane = otherLane(new Rng(seed ^ (s * 131 + w)), wave.realLane);
+          wave.shiftAt = wave.duration * 0.6;
+        }
+      }
+      prev = landLane(wave);
       waves.push(wave);
     }
     heats.push(waves);
   }
-  return { seed, heats };
+  return { seed, modifier, heats };
 }
 
 export function flatWaves(plan: Plan): Wave[] {
@@ -93,8 +191,9 @@ export function planLengthWithLoadouts(plan: Plan): number {
 export function noiseAt(wave: Wave, lane: Lane, t: number): number {
   const base = 0.5 + 0.5 * Math.sin(t * 5.1 + wave.noisePhase[lane]);
   let level = 0.15 + 0.45 * base;
+  const truth = laneAt(wave, t);
   // Noise is mostly a lure: the bait lane is loud early, the real lane is quiet then loud at the end.
   if (wave.baitLane === lane) level += 0.35 * Math.max(0, 1 - t / (wave.duration * 0.85));
-  if (wave.realLane === lane) level += 0.4 * Math.max(0, (t - wave.smokeAt) / (wave.duration - wave.smokeAt));
+  if (truth === lane) level += 0.4 * Math.max(0, (t - wave.smokeAt) / (wave.duration - wave.smokeAt));
   return Math.max(0, Math.min(1, level));
 }

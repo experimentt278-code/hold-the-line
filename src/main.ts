@@ -2,6 +2,7 @@ import { Game, rankFor } from './sim/game';
 import { Bot, simulateBotRun } from './sim/bot';
 import { hashSeed } from './sim/rng';
 import { STAGES } from './sim/plan';
+import { MODIFIER_TEXT } from './sim/types';
 import { priceOf, upgradeLevel } from './sim/upgrades';
 import type { Lane } from './sim/types';
 import { Sound } from './app/audio';
@@ -15,7 +16,7 @@ const KIOSK = params.get('kiosk') === '1';
 const VIEW = params.get('view');
 const FIXED_SEED = params.get('seed');
 const DAILY = params.get('daily') === '1';
-const COACH_SKILL = 0.4;
+const COACH_SKILL = 0.25;
 /** Attract mode does not linger on the loadout screen. */
 const ATTRACT_LOADOUT = 0.8;
 
@@ -25,20 +26,26 @@ canvas.width = W;
 canvas.height = H;
 if (KIOSK) document.body.classList.add('kiosk');
 
-const EMBED = window.self !== window.top;
+const EMBEDDED = window.self !== window.top;
 
 function fit(): void {
-  // Embedded in a host page: CSS sizes the canvas (width 100%, height auto) so it keeps 16:9.
-  if (EMBED) {
-    canvas.style.width = '';
-    canvas.style.height = '';
+  // Size to the real host box so the 16:9 canvas never spills out of a page or an embed.
+  // Embedded, only the host width matters: the page around it sets the height.
+  if (EMBEDDED) {
+    // The host page owns the box: fill it and let CSS keep the 16:9 shape.
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
     return;
   }
-  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
-  canvas.style.width = `${W * s}px`;
-  canvas.style.height = `${H * s}px`;
+  const availW = Math.max(320, window.innerWidth);
+  const availH = Math.max(240, window.innerHeight);
+  const s = Math.min(availW / W, availH / H);
+  canvas.style.width = `${Math.floor(W * s)}px`;
+  canvas.style.height = `${Math.floor(H * s)}px`;
 }
 window.addEventListener('resize', fit);
+window.addEventListener('load', fit);
+if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) new ResizeObserver(fit).observe(canvas.parentElement);
 fit();
 
 const sound = new Sound();
@@ -85,6 +92,20 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
     onSmoke: () => { fx.smokeAge = 0; if (!attract) sound.smoke(); },
     onBaitFlash: () => { fx.flashAge = 0; if (!attract) sound.flash(); },
     onPing: () => { fx.pingAge = 0; if (!attract) sound.ping(); },
+    onShift: () => { fx.shiftAge = 0; if (!attract) sound.shift(); },
+    onStrike: (_i, _w, outcome) => {
+      fx.strikeAge = 0;
+      if (attract) return;
+      if (outcome === 'break') {
+        sound.broke();
+        burst(fx, LANE_X[Math.max(0, Math.min(2, Math.round(g.players[0].pos)))] as number, 420, COLORS.yellow, 40, 340);
+        fx.popups.push({ x: 640, y: 400, text: 'PUSH BROKEN', color: COLORS.yellow, life: 1.1 });
+      } else if (outcome === 'parry') {
+        sound.parry();
+        fx.popups.push({ x: 640, y: 430, text: 'PARRY', color: COLORS.violet, life: 1 });
+      } else if (outcome === 'nocharge') flash('NO FOCUS LEFT');
+      else if (outcome === 'miss') flash('WRONG LANE: CHARGE SPENT');
+    },
     onLand: (_i, w, results) => {
       fx.landAge = 0;
       for (const r of results) {
@@ -92,7 +113,7 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
         if (r.outcome === 'correct') {
           const p = g.players[r.player];
           burst(fx, px, 560, r.clutch ? COLORS.yellow : COLORS.cyan, r.clutch ? 36 : 22);
-          fx.popups.push({ x: px + (r.player ? 40 : -40), y: 500, text: `+${r.gained}${r.read ? ' READ' : ''}${r.clutch ? ' CLUTCH' : ''}`, color: r.read ? COLORS.green : COLORS.white, life: 1.2 });
+          fx.popups.push({ x: px + (r.player ? 40 : -40), y: 500, text: `+${r.gained}${r.read ? ' READ' : ''}${r.clutch ? ' CLUTCH' : ''}${r.parried ? ' PARRY' : ''}`, color: r.parried ? COLORS.violet : r.read ? COLORS.green : COLORS.white, life: 1.2 });
           if (!attract) sound.good(p.combo);
         } else {
           fx.shake = 1;
@@ -103,11 +124,12 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
         }
       }
     },
-    onStageClear: (stage) => {
+    onStageClear: (stage, grades) => {
       if (attract) return;
       confetti(fx);
-      fx.popups.push({ x: 640, y: 300, text: `STAGE ${stage + 1} CLEARED`, color: COLORS.yellow, life: 2 });
-      sound.win();
+      fx.popups.push({ x: 640, y: 300, text: `STAGE ${stage + 1} CLEARED  ${grades[0] ?? ''}`, color: COLORS.yellow, life: 2 });
+      if (stage === STAGES.length - 1) sound.fanfare();
+      else sound.win();
     },
     onLoadout: () => { if (!attract) sound.tick(); },
     onOver: () => { if (!attract) finishRun(); },
@@ -212,6 +234,7 @@ window.addEventListener('keydown', (e) => {
     if (k === 'Enter' || k === ' ' || k === 'Escape') { game.skipLoadout(); return; }
     return;
   }
+  if (mode === 'play' && k === ' ' && game.phase === 'wave') { game.strike(0); return; }
   if (mode === 'play' && (k === 'p' || k === 'P' || k === 'Escape')) { mode = 'paused'; return; }
   if (mode === 'paused' && (k === 'p' || k === 'P' || k === 'Escape' || k === 'Enter' || k === ' ')) { mode = 'play'; return; }
   if (mode === 'results') {
@@ -290,8 +313,8 @@ function drawAttract(): void {
   ctx.fillStyle = 'rgba(4,8,20,0.78)';
   ctx.fillRect(0, 0, W, H);
   glowText(ctx, 'HOLD THE LINE', W / 2, 140, 108, COLORS.cyan);
-  glowText(ctx, 'Read the tells. Hold the lane. 5 stages, 2 minutes.', W / 2, 218, 32, COLORS.white, 'center', '600');
-  const items: [string, string][] = [['READ', 'smoke, pips, footsteps'], ['MOVE', 'A D or arrows or tap'], ['HOLD', 'be there when they land']];
+  glowText(ctx, 'Read the tells. Hold the lane. 6 stages, a boss, 2 and a half minutes.', W / 2, 218, 30, COLORS.white, 'center', '600');
+  const items: [string, string][] = [['READ', 'smoke, pips, sidesteps'], ['MOVE', 'A D or arrows or tap'], ['STRIKE', 'SPACE breaks a push']];
   items.forEach(([a, b], i) => {
     const x = 240 + i * 400;
     ctx.fillStyle = COLORS.cyan;
@@ -300,7 +323,7 @@ function drawAttract(): void {
     glowText(ctx, a, x, 400, 44, COLORS.white);
     glowText(ctx, b, x, 445, 24, 'rgba(160,230,255,0.85)', 'center', '600');
   });
-  glowText(ctx, 'EARN COINS · BUY UPGRADES BETWEEN STAGES · MISSIONS PAY BONUSES', W / 2, 505, 22, COLORS.yellow, 'center', '700');
+  glowText(ctx, 'EARN COINS · BUY UPGRADES · PARRY THE ARMOUR · STRIKE BEFORE IT LANDS', W / 2, 505, 21, COLORS.yellow, 'center', '700');
   const pulse = 0.6 + 0.4 * Math.sin(time * 4);
   ctx.globalAlpha = pulse;
   glowText(ctx, 'TAP OR PRESS ANY KEY TO PLAY', W / 2, 578, 50, COLORS.orange);
@@ -335,7 +358,8 @@ function drawResults(): void {
   glowText(ctx, rank.title, W / 2, 96, 96, COLORS.orange);
   glowText(ctx, rank.blurb, W / 2, 160, 28, COLORS.white, 'center', '600');
   glowText(ctx, String(p.score), W / 2, 236, 88, COLORS.white);
-  glowText(ctx, `Stage ${p.stage + 1}/${STAGES.length}   Accuracy ${acc}%   Reads ${p.reads}   Clutches ${p.clutches}`, W / 2, 300, 26, 'rgba(160,230,255,0.95)', 'center', '600');
+  glowText(ctx, `Stage ${p.stage + 1}/${STAGES.length}   Accuracy ${acc}%   Reads ${p.reads}   Parries ${p.parries}   Strikes ${p.strikes}`, W / 2, 296, 24, 'rgba(160,230,255,0.95)', 'center', '600');
+  if (p.grades.length) glowText(ctx, `GRADES  ${p.grades.join(' ')}`, W / 2, 326, 22, COLORS.yellow, 'center', '800');
   const upgradesTaken = p.upgrades;
   const kit = [
     upgradesTaken.extraHit ? `CORE +${upgradesTaken.extraHit}` : '',
@@ -345,9 +369,10 @@ function drawResults(): void {
     upgradesTaken.readWindow ? 'READ+' : '',
     upgradesTaken.coinBonus ? 'MAGNET' : '',
   ].filter(Boolean).join('   ');
-  if (kit) glowText(ctx, kit, W / 2, 338, 20, COLORS.cyan, 'center', '700');
-  if (beatCoach) glowText(ctx, 'BEAT THE COACH', W / 2, 378, 40, COLORS.violet);
-  else if (ghostScore !== null) glowText(ctx, `Coach scored ${ghostScore}`, W / 2, 378, 26, COLORS.violet, 'center', '600');
+  if (kit) glowText(ctx, kit, W / 2, 356, 19, COLORS.cyan, 'center', '700');
+  if (p.bossHits >= 3) glowText(ctx, 'BOSS BROKEN', W / 2, 390, 30, COLORS.red, 'center', '800');
+  if (beatCoach) glowText(ctx, 'BEAT THE COACH', W / 2, 392, 34, COLORS.violet);
+  else if (ghostScore !== null && p.bossHits < 3) glowText(ctx, `Coach scored ${ghostScore}`, W / 2, 392, 24, COLORS.violet, 'center', '600');
   if (game.missionLog.length) {
     glowText(ctx, `MISSIONS CLEARED ${game.missionLog.length}`, W / 2, 418, 20, COLORS.yellow, 'center', '700');
     game.missionLog.slice(-3).forEach((m, i) => glowText(ctx, `✓ ${m.text}`, W / 2, 446 + i * 22, 17, COLORS.green, 'center', '600'));
@@ -405,7 +430,7 @@ function downloadCard(): void {
   const cx = c.getContext('2d') as CanvasRenderingContext2D;
   const p = game.players[0];
   const acc = p.waves ? Math.round((p.correct / p.waves) * 100) : 0;
-  drawAchievementCard(cx, p.score, rankFor(p.score).title, acc, p.reads, Math.min(5, 1 + Math.floor(p.bestCombo / 2)), location.origin + location.pathname, `STAGE ${p.stage + 1}/${STAGES.length}`);
+  drawAchievementCard(cx, p.score, rankFor(p.score).title, acc, p.reads, Math.min(5, 1 + Math.floor(p.bestCombo / 2)), location.origin + location.pathname, `STAGE ${p.stage + 1}/${STAGES.length}   GRADES ${p.grades.join(' ') || '-'}`);
   const a = document.createElement('a');
   a.download = 'hold-the-line-card.png';
   a.href = c.toDataURL('image/png');
@@ -477,6 +502,7 @@ function frame(now: number): void {
       total: game.loadoutTime,
       missions: game.missionViews(),
       score: p.score,
+      grade: p.grades[game.stageIndex - 1],
     });
   } else {
     drawGame(ctx, game, ghost, fx, time, {
@@ -488,6 +514,10 @@ function frame(now: number): void {
       stageName: game.stageDef.name,
       missions: game.missionViews(),
       banner: banner ?? undefined,
+      focus: game.players[0].focus,
+      maxFocus: game.maxFocusOf(0),
+      modifier: MODIFIER_TEXT[game.plan.modifier].name,
+      bossHits: game.players[0].bossHits,
     });
     if (mode === 'paused') drawPaused();
   }

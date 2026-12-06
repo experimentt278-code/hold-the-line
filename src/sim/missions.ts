@@ -12,6 +12,9 @@ export const MISSION_POOL: Mission[] = [
   { id: 'noHits', text: 'No Core hits this stage', target: 1, coins: 3, binary: true },
   { id: 'perfect', text: 'Hold every wave', target: 1, coins: 3, binary: true },
   { id: 'firstWave', text: 'Win the first wave', target: 1, coins: 2, binary: true },
+  { id: 'parries', text: 'Land a parry', target: 1, coins: 2, binary: false },
+  { id: 'strikes', text: 'Break a push with a strike', target: 1, coins: 3, binary: false },
+  { id: 'sRank', text: 'Finish the stage with an S', target: 1, coins: 3, binary: true },
 ];
 
 /** Deterministic three-mission roll for a stage. */
@@ -23,9 +26,14 @@ export function rollMissions(rng: Rng, stage: number): Mission[] {
     pool[i] = pool[j];
     pool[j] = tmp;
   }
-  // stage one never asks for a perfect stage: it is the tutorial stage
-  const picked = stage === 0 ? pool.filter((m) => m.id !== 'perfect').slice(0, 3) : pool.slice(0, 3);
-  return picked;
+  // stage one is the tutorial stage: no perfect stage and no S rank before the mechanics are taught
+  const usable = stage === 0 ? pool.filter((m) => m.id !== 'perfect' && m.id !== 'sRank') : pool;
+  return usable.slice(0, 3);
+}
+
+/** An S grade: every wave held, plus at least one read, parry or strike. */
+function isSGrade(s: StageStats): boolean {
+  return s.waves > 0 && s.correct === s.waves && (s.reads >= 1 || s.parries >= 1 || s.strikes >= 1);
 }
 
 /** Raw progress toward a mission, from the current stage counters. */
@@ -43,12 +51,18 @@ export function missionProgress(id: MissionId, s: StageStats): number {
       return s.waves > 0 && s.correct === s.waves ? 1 : 0;
     case 'firstWave':
       return s.firstWaveCorrect ? 1 : 0;
+    case 'parries':
+      return s.parries;
+    case 'strikes':
+      return s.strikes;
+    case 'sRank':
+      return isSGrade(s) ? 1 : 0;
   }
 }
 
 /** Whether a mission is met. Binary missions only count once the stage has been played. */
 export function missionDone(id: MissionId, s: StageStats): boolean {
-  if (id === 'noHits' || id === 'perfect') return s.waves > 0 && missionProgress(id, s) === 1;
+  if (id === 'noHits' || id === 'perfect' || id === 'sRank') return s.waves > 0 && missionProgress(id, s) === 1;
   return missionProgress(id, s) >= MISSION_POOL.find((m) => m.id === id)!.target;
 }
 

@@ -1,4 +1,4 @@
-import { noiseAt } from '../sim/plan';
+import { noiseAt, landLane } from '../sim/plan';
 import { COUNTDOWN, laneOf, type Game } from '../sim/game';
 import type { Lane, MissionView, Wave } from '../sim/types';
 import type { UpgradeDef } from '../sim/upgrades';
@@ -25,9 +25,11 @@ export interface Fx {
   landAge: number;
   confetti: number;
   hitFlash: number;
+  shiftAge: number;
+  strikeAge: number;
 }
 
-export const newFx = (): Fx => ({ particles: [], popups: [], shake: 0, smokeAge: 99, flashAge: 99, pingAge: 99, landAge: 99, confetti: 0, hitFlash: 0 });
+export const newFx = (): Fx => ({ particles: [], popups: [], shake: 0, smokeAge: 99, flashAge: 99, pingAge: 99, landAge: 99, confetti: 0, hitFlash: 0, shiftAge: 99, strikeAge: 99 });
 
 export const COLORS = { bg: '#060b1a', navy: '#0b1633', cyan: '#37e6ff', cyanDim: '#1b6f84', orange: '#ff8a2a', white: '#eaf6ff', yellow: '#ffd23f', red: '#ff4d6d', green: '#5dffa8', violet: '#c9b6ff' };
 
@@ -167,6 +169,7 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
   const w = game.phase === 'wave' ? game.wave : null;
   if (!w) return;
   const t = game.t;
+  const truth = landLane(w);
   // footstep ripples: flicker with noise intensity
   for (const l of [0, 1, 2] as Lane[]) {
     const n = noiseAt(w, l, t);
@@ -184,43 +187,67 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
       ctx.restore();
     }
   }
-  // smoke puff in the real lane (shape: soft cloud with ring)
+
+  // smoke puff: the strongest tell. A split shows two of them, one real and one fake.
   if (fx.smokeAge < 2.2) {
+    const a = fx.smokeAge;
+    const lanes: Lane[] = w.type === 'rush' ? [] : w.doubleSmoke && w.baitLane !== null ? [w.realLane, w.baitLane] : [w.realLane];
+    for (const lane of lanes) {
+      const x = LANE_X[lane];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 0.75 - a * 0.28);
+      for (let k = 0; k < 7; k++) {
+        ctx.fillStyle = k % 2 ? '#b8c7d9' : '#8aa0b8';
+        ctx.beginPath();
+        ctx.arc(x + Math.sin(k * 1.9) * 50 * (0.5 + a * 0.4), TOP + 210 + Math.cos(k * 2.1) * 40 - a * 8, 28 + a * 22 + (k % 3) * 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = COLORS.white;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.arc(x, TOP + 210, 92 + a * 18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // a rush has no smoke: one hard flash in the real lane, then it is already on you
+  if (w.type === 'rush' && fx.smokeAge < 0.55) {
     const a = fx.smokeAge;
     const x = LANE_X[w.realLane];
     ctx.save();
-    ctx.globalAlpha = Math.max(0, 0.75 - a * 0.28);
-    for (let k = 0; k < 7; k++) {
-      ctx.fillStyle = k % 2 ? '#b8c7d9' : '#8aa0b8';
-      ctx.beginPath();
-      ctx.arc(x + Math.sin(k * 1.9) * 50 * (0.5 + a * 0.4), TOP + 210 + Math.cos(k * 2.1) * 40 - a * 8, 28 + a * 22 + (k % 3) * 8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = COLORS.white;
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 8]);
-    ctx.beginPath();
-    ctx.arc(x, TOP + 210, 92 + a * 18, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-  // flash pop in the bait lane (shape: starburst, bright white)
-  if (fx.flashAge < 0.7 && w.baitLane !== null) {
-    const a = fx.flashAge;
-    const x = LANE_X[w.baitLane];
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, 1 - a / 0.7);
+    ctx.globalAlpha = Math.max(0, 1 - a / 0.55);
     ctx.fillStyle = '#fff';
+    ctx.shadowColor = COLORS.orange;
+    ctx.shadowBlur = 40;
     ctx.beginPath();
-    for (let i = 0; i < 16; i++) {
-      const r = i % 2 ? 40 : 110 * (0.5 + a);
-      const ang = (i / 16) * Math.PI * 2;
-      ctx.lineTo(x + Math.cos(ang) * r, TOP + 200 + Math.sin(ang) * r);
-    }
-    ctx.closePath();
+    ctx.arc(x, TOP + 190, 46 + a * 90, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
+
+  // flash pop in the bait lane (shape: starburst, bright white). MIRROR fires it in the real lane too.
+  if (fx.flashAge < 0.7 && w.baitLane !== null) {
+    const a = fx.flashAge;
+    const lanes: Lane[] = w.mirrorFlash ? [w.baitLane, w.realLane] : [w.baitLane];
+    for (const lane of lanes) {
+      const x = LANE_X[lane];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - a / 0.7);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const r = i % 2 ? 40 : 110 * (0.5 + a);
+        const ang = (i / 16) * Math.PI * 2;
+        ctx.lineTo(x + Math.cos(ang) * r, TOP + 200 + Math.sin(ang) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   // exact intel ping: a green target marker (shape: crosshair)
   if (fx.pingAge < 1.6) {
     const a = fx.pingAge;
@@ -234,14 +261,82 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
     ctx.beginPath(); ctx.moveTo(x - r - 12, TOP + 120); ctx.lineTo(x + r + 12, TOP + 120); ctx.moveTo(x, TOP + 120 - r - 12); ctx.lineTo(x, TOP + 120 + r + 12); ctx.stroke();
     ctx.restore();
   }
-  // the push itself: orange wedge sprints down the real lane in the last 0.7 s
+
+  // flanker: an arrow cue at the sidestep, so the move is announced before it happens
+  if (w.shiftLane !== null && w.shiftAt >= 0) {
+    const cueAt = w.shiftAt - 0.45;
+    if (t >= cueAt) {
+      const x0 = LANE_X[w.realLane];
+      const x1 = LANE_X[w.shiftLane];
+      const dir = Math.sign(x1 - x0);
+      const y = TOP + 300;
+      const pulse = 0.55 + 0.45 * Math.sin(time * 14);
+      ctx.save();
+      ctx.globalAlpha = t >= w.shiftAt ? 0.9 : pulse;
+      ctx.strokeStyle = COLORS.violet;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (let k = 0; k < 2; k++) {
+        const bx = x0 + dir * (60 + k * 46);
+        ctx.moveTo(bx, y - 26);
+        ctx.lineTo(bx + dir * 30, y);
+        ctx.lineTo(bx, y + 26);
+      }
+      ctx.stroke();
+      ctx.restore();
+      glowText(ctx, 'SIDESTEP', x0 + (x1 - x0) / 2, y - 58, 20, COLORS.violet, 'center', '700');
+    }
+  }
+
+  // armoured push: a plate ring on the landing lane, and a parry window that closes
+  if (w.parry) {
+    const x = LANE_X[truth];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(201,182,255,0.75)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 10]);
+    ctx.lineDashOffset = -time * 20;
+    ctx.beginPath();
+    ctx.roundRect(x - 120, TOP + 60, 240, BOT - TOP - 110, 18);
+    ctx.stroke();
+    ctx.restore();
+    const window = w.duration - t;
+    if (window <= 0.9) {
+      const r = 30 + (window / 0.9) * 90;
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = COLORS.violet;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(x, BOT - 40, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      glowText(ctx, 'PARRY', x, BOT - 40, 22, COLORS.violet, 'center', '800');
+    }
+  }
+
+  // a strike beam, fired up the lane the player is standing in
+  if (fx.strikeAge < 0.35) {
+    const a = fx.strikeAge;
+    const x = LANE_X[Math.max(0, Math.min(2, Math.round(game.players[0].pos)))] as number;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - a / 0.35);
+    const g = ctx.createLinearGradient(0, BOT, 0, TOP);
+    g.addColorStop(0, COLORS.yellow);
+    g.addColorStop(1, 'rgba(255,210,63,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - 12, TOP, 24, BOT - TOP);
+    ctx.restore();
+  }
+
+  // the push itself: an orange wedge sprints down the lane it is really in
   const run = Math.max(0, (t - (w.duration - 0.7)) / 0.7);
   if (run > 0) {
-    const x = LANE_X[w.realLane];
+    const x = LANE_X[truth];
     const y = TOP + run * (CORE_Y - TOP - 40);
     ctx.save();
-    ctx.fillStyle = COLORS.orange;
-    ctx.shadowColor = COLORS.orange;
+    ctx.fillStyle = w.type === 'boss' ? COLORS.red : COLORS.orange;
+    ctx.shadowColor = ctx.fillStyle as string;
     ctx.shadowBlur = 24;
     for (let i = -1; i <= 1; i++) {
       ctx.beginPath();
@@ -323,7 +418,7 @@ export function drawParticles(ctx: CanvasRenderingContext2D, fx: Fx): void {
 }
 
 export function updateFx(fx: Fx, dt: number): void {
-  fx.smokeAge += dt; fx.flashAge += dt; fx.pingAge += dt; fx.landAge += dt;
+  fx.smokeAge += dt; fx.flashAge += dt; fx.pingAge += dt; fx.landAge += dt; fx.shiftAge += dt; fx.strikeAge += dt;
   fx.shake = Math.max(0, fx.shake - dt * 2.4);
   fx.hitFlash = Math.max(0, fx.hitFlash - dt * 2.5);
   for (const p of fx.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt; }
@@ -358,6 +453,11 @@ export interface HudOpts {
   banner?: { title: string; sub: string; age: number };
   hideHud?: boolean;
   hideCountdown?: boolean;
+  focus?: number;
+  maxFocus?: number;
+  modifier?: string;
+  bossHits?: number;
+  grade?: string;
 }
 
 export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game | null, fx: Fx, time: number, opts: HudOpts): void {
@@ -365,6 +465,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
   if (fx.shake > 0) ctx.translate(Math.sin(time * 90) * fx.shake * 14, Math.cos(time * 77) * fx.shake * 10);
   drawBackground(ctx, time);
   drawLanes(ctx, game, time);
+  if (opts.bossHits !== undefined && game.wave?.type === 'boss') drawBossBar(ctx, opts.bossHits, time);
   drawTells(ctx, game, fx, time);
   if (opts.versus) {
     drawCore(ctx, 640 - 90, game.players[0].hits, game.maxHitsOf(0), time, fx, 'P1 CORE');
@@ -382,6 +483,33 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
     const n = Math.ceil(COUNTDOWN - game.t);
     glowText(ctx, n > 0 ? String(n) : 'GO', W / 2, H / 2 - 40, 180, COLORS.cyan);
     glowText(ctx, 'Read the tells. Be in the right lane when they land.', W / 2, H / 2 + 70, 30, COLORS.white, 'center', '600');
+  }
+}
+
+/** LAST STAND boss: three phase segments that break one at a time. */
+function drawBossBar(ctx: CanvasRenderingContext2D, hits: number, time: number): void {
+  const x0 = W / 2 - 190;
+  const y = 116;
+  glowText(ctx, 'LAST STAND', x0 - 14, y + 6, 18, COLORS.red, 'right', '800');
+  for (let i = 0; i < 3; i++) {
+    const x = x0 + i * 136;
+    const broken = i < hits;
+    ctx.save();
+    ctx.fillStyle = broken ? 'rgba(93,255,168,0.18)' : 'rgba(255,77,109,0.22)';
+    ctx.strokeStyle = broken ? COLORS.green : COLORS.red;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, 128, 12, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  const pulse = 0.5 + 0.5 * Math.sin(time * 6);
+  if (hits >= 3) glowText(ctx, 'BOSS BROKEN', x0 + 400, y + 6, 18, COLORS.green, 'left', '800');
+  else {
+    ctx.globalAlpha = pulse;
+    glowText(ctx, 'PHASE ' + (hits + 1), x0 + 400, y + 6, 16, COLORS.red, 'left', '700');
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -426,6 +554,19 @@ function drawHud(ctx: CanvasRenderingContext2D, game: Game, opts: HudOpts): void
     const coins = opts.coins ?? p.coins;
     coinGlyph(ctx, W - 96, 58, 8);
     glowText(ctx, String(coins), W - 78, 58, 30, COLORS.yellow, 'left');
+    // focus charges: one diamond per STRIKE you are holding
+    const focus = opts.focus ?? p.focus;
+    const maxFocus = opts.maxFocus ?? 1;
+    for (let i = 0; i < maxFocus; i++) {
+      ctx.save();
+      ctx.translate(W - 96 + i * 30, 104);
+      ctx.rotate(Math.PI / 4);
+      if (i < focus) { ctx.fillStyle = COLORS.yellow; ctx.shadowColor = COLORS.yellow; ctx.shadowBlur = 14; ctx.fillRect(-8, -8, 16, 16); }
+      else { ctx.strokeStyle = 'rgba(255,210,63,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(-8, -8, 16, 16); }
+      ctx.restore();
+    }
+    plainText(ctx, 'FOCUS', W - 40, 104, 14, 'rgba(255,210,63,0.8)', 'right', '700');
+    if (opts.modifier && opts.modifier !== 'NONE') glowText(ctx, opts.modifier, W - 40, 148, 18, COLORS.violet, 'right', '700');
   }
   // pause hint
   ctx.fillStyle = 'rgba(160,230,255,0.45)';
@@ -482,12 +623,14 @@ export interface LoadoutOpts {
   total: number;
   missions: MissionView[];
   score: number;
+  grade?: string;
 }
 
 /** Between-stage loadout: three upgrade cards bought with coins earned in play. */
 export function drawLoadout(ctx: CanvasRenderingContext2D, time: number, o: LoadoutOpts): void {
   drawBackground(ctx, time);
   glowText(ctx, `STAGE ${o.stageIndex} CLEARED`, W / 2, 78, 54, COLORS.green);
+  if (o.grade) glowText(ctx, `GRADE ${o.grade}`, W / 2, 118, 26, o.grade === 'S' ? COLORS.yellow : COLORS.cyan, 'center', '800');
   glowText(ctx, `NEXT: STAGE ${o.stageIndex + 1}/${o.stageTotal}  ${o.stageName}`, W / 2, 130, 26, COLORS.cyan, 'center', '700');
   plainText(ctx, o.tagline, W / 2, 162, 19, 'rgba(160,230,255,0.8)', 'center', '600');
 

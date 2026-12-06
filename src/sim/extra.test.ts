@@ -22,10 +22,10 @@ test('two Game instances with same seed and identical inputs end with same score
   expect(score1).toBe(score2);
 });
 
-test('buildPlan has 5 stages of 3 waves for seeds 1 to 50', () => {
+test('buildPlan has 6 stages of 3 waves for seeds 1 to 50', () => {
   for (let s = 1; s <= 50; s++) {
     const plan = buildPlan(s);
-    expect(plan.heats.length).toBe(5);
+    expect(plan.heats.length).toBe(6);
     for (const heat of plan.heats) {
       expect(heat.length).toBe(3);
     }

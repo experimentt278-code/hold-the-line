@@ -63,6 +63,12 @@ export class Sound {
   }
   bad(): void { this.noise(0.25, 0.15); this.tone(140, 0.4, 'sawtooth', 0.12, 50); }
   go(): void { this.tone(880, 0.25, 'square', 0.07); }
+  strike(): void { this.tone(1400, 0.16, 'sawtooth', 0.05, 220); this.noise(0.12, 0.06); }
+  broke(): void { this.noise(0.4, 0.16); this.tone(120, 0.45, 'sawtooth', 0.13, 40); this.tone(660, 0.2, 'triangle', 0.08, undefined, 0.05); }
+  parry(): void { this.tone(1760, 0.09, 'square', 0.07); this.tone(2349, 0.16, 'sine', 0.06, undefined, 0.06); }
+  shift(): void { this.tone(520, 0.12, 'triangle', 0.05, 780); }
+  boss(): void { this.tone(70, 0.7, 'sawtooth', 0.12, 45); this.noise(0.5, 0.08); }
+  fanfare(): void { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.09, undefined, i * 0.12)); }
   win(): void { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.09, undefined, i * 0.1)); }
   over(): void { [392, 330, 262].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.08, undefined, i * 0.16)); }
 }

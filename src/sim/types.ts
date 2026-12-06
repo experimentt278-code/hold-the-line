@@ -58,9 +58,17 @@ export const MODIFIER_TEXT: Record<Modifier, { name: string; blurb: string }> = 
   mirror: { name: 'MIRROR', blurb: 'Fake flashes now fire in the real lane too.' },
 };
 
+/**
+ * The boss's own pattern. One is rolled from the seed, so a second run does not meet the same
+ * last stand: LAST STAND escalates push -> double smoke -> sidestep, and THE GAUNTLET opens with a
+ * rush, sidesteps early, and closes on an armoured double smoke that wants a parry.
+ */
+export type BossPattern = 'last-stand' | 'gauntlet';
+
 export interface Plan {
   seed: number;
   modifier: Modifier;
+  boss: BossPattern;
   heats: Wave[][];
 }
 

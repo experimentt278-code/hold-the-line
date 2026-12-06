@@ -457,6 +457,7 @@ export interface HudOpts {
   maxFocus?: number;
   modifier?: string;
   bossHits?: number;
+  bossName?: string;
   grade?: string;
 }
 
@@ -465,7 +466,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
   if (fx.shake > 0) ctx.translate(Math.sin(time * 90) * fx.shake * 14, Math.cos(time * 77) * fx.shake * 10);
   drawBackground(ctx, time);
   drawLanes(ctx, game, time);
-  if (opts.bossHits !== undefined && game.wave?.type === 'boss') drawBossBar(ctx, opts.bossHits, time);
+  if (opts.bossHits !== undefined && game.wave?.type === 'boss') drawBossBar(ctx, opts.bossHits, time, opts.bossName ?? 'LAST STAND');
   drawTells(ctx, game, fx, time);
   if (opts.versus) {
     drawCore(ctx, 640 - 90, game.players[0].hits, game.maxHitsOf(0), time, fx, 'P1 CORE');
@@ -487,7 +488,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
 }
 
 /** LAST STAND boss: three phase segments beside the stage title, so nothing else is covered. */
-function drawBossBar(ctx: CanvasRenderingContext2D, hits: number, time: number): void {
+function drawBossBar(ctx: CanvasRenderingContext2D, hits: number, time: number, name: string): void {
   const segW = 42;
   const gap = 6;
   const x0 = W / 2 + 150;
@@ -509,7 +510,7 @@ function drawBossBar(ctx: CanvasRenderingContext2D, hits: number, time: number):
   if (hits >= 3) glowText(ctx, 'BROKEN', x0 + 3 * (segW + gap) + 8, y + 6, 14, COLORS.green, 'left', '800');
   else {
     ctx.globalAlpha = pulse;
-    glowText(ctx, `PHASE ${hits + 1}`, x0 + 3 * (segW + gap) + 8, y + 6, 13, COLORS.red, 'left', '700');
+    glowText(ctx, `${name} ${hits + 1}/3`, x0 + 3 * (segW + gap) + 8, y + 6, 13, COLORS.red, 'left', '700');
     ctx.globalAlpha = 1;
   }
 }

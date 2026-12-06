@@ -514,6 +514,7 @@ function frame(now: number): void {
       maxFocus: game.maxFocusOf(0),
       modifier: MODIFIER_TEXT[game.plan.modifier].name,
       bossHits: game.players[0].bossHits,
+      bossName: game.plan.boss === 'gauntlet' ? 'GAUNTLET' : 'LAST STAND',
     });
     if (mode === 'paused' && !DEMO) drawPaused();
   }

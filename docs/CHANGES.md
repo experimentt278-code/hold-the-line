@@ -1,3 +1,17 @@
+## v3.2: a second boss pattern
+
+- The boss is no longer one fixed sequence. `bossFor(seed)` rolls one of two patterns per run, so a
+  second run does not meet the same last stand, and the boss bar names the one you are fighting.
+- LAST STAND (unchanged): a fast push, then double smoke, then a sidestep in the last phase.
+- THE GAUNTLET (new): phase 1 is a rush with almost no warning (the smoke lands at 62% of the wave),
+  phase 2 sidesteps early (45% of the wave) so a strike has to be spent sooner, and phase 3 is an
+  armoured double smoke that wants a parry.
+- Both patterns keep the rules that make the boss readable: a smoke tell inside every phase, a real
+  lane with at least one pip, and a fixed deterministic plan per seed.
+- Five new tests in `src/sim/boss.test.ts`: both patterns appear across seeds and are deterministic,
+  the plan and the pattern agree, each pattern's phase order holds, and every boss phase keeps a
+  readable smoke tell. 63 tests pass in 9 files, `tsc --noEmit` clean, `vite build` clean.
+
 # Change list v3: deeper run, a boss, strikes, parries, grades, run modifiers
 
 Built by the building agent. Junie's two earlier contributions are unchanged (the extra test file and the deploy workflow draft).

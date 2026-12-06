@@ -1,5 +1,5 @@
 import { Rng } from './rng';
-import type { Lane, Modifier, Plan, Wave, WaveType } from './types';
+import type {Lane, Modifier, Plan, Wave, WaveType, BossPattern } from './types';
 
 /** One stage of the run. Stages are the difficulty curve and the level structure. */
 export interface StageDef {
@@ -41,6 +41,12 @@ export const LOADOUT_TIME = 6.5;
 export const RUSH_TIME = 2.7;
 /** Seconds each boss phase lasts, hardest last. */
 export const BOSS_TIMES = [5.6, 5.0, 4.4];
+
+/** One boss pattern per run, rolled from the seed. Deterministic, and named on the boss bar. */
+export function bossFor(seed: number): BossPattern {
+  const r = new Rng(seed ^ 0x2f6b1a3d);
+  return r.chance(0.5) ? 'gauntlet' : 'last-stand';
+}
 
 /** One modifier per run, rolled from the seed. Deterministic, mild, and announced up front. */
 export function modifierFor(seed: number): Modifier {
@@ -141,6 +147,7 @@ function makeWave(rng: Rng, stage: number, type: WaveType, modifier: Modifier, p
 export function buildPlan(seed: number): Plan {
   const rng = new Rng(seed);
   const modifier = modifierFor(seed);
+  const boss = bossFor(seed);
   const heats: Wave[][] = [];
   let prev: Lane | null = null;
   for (let s = 0; s < STAGES.length; s++) {
@@ -155,14 +162,33 @@ export function buildPlan(seed: number): Plan {
         wave.bossPhase = w;
         wave.duration = BOSS_TIMES[w % BOSS_TIMES.length] * (modifier === 'surge' ? 0.88 : 1);
         wave.smokeAt = wave.duration * (0.42 + w * 0.03);
-        // boss phases escalate: phase 2 sidesteps, phase 1 double smoke, phase 0 is a fast push
-        if (w === 1) {
-          wave.doubleSmoke = true;
-          wave.baitLane = wave.baitLane ?? otherLane(new Rng(seed ^ (s * 977 + w)), wave.realLane);
-        }
-        if (w === 2) {
-          wave.shiftLane = otherLane(new Rng(seed ^ (s * 131 + w)), wave.realLane);
-          wave.shiftAt = wave.duration * 0.6;
+        const bait = (): Lane => wave.baitLane ?? otherLane(new Rng(seed ^ (s * 977 + w)), wave.realLane);
+        if (boss === 'last-stand') {
+          // escalate: a fast push, then double smoke, then a sidestep
+          if (w === 1) {
+            wave.doubleSmoke = true;
+            wave.baitLane = bait();
+          }
+          if (w === 2) {
+            wave.shiftLane = otherLane(new Rng(seed ^ (s * 131 + w)), wave.realLane);
+            wave.shiftAt = wave.duration * 0.6;
+          }
+        } else {
+          // THE GAUNTLET: a rush with almost no warning, an early sidestep, then armour
+          if (w === 0) {
+            wave.duration *= 0.8;
+            wave.smokeAt = wave.duration * 0.62;
+            wave.baitLane = bait();
+          }
+          if (w === 1) {
+            wave.shiftLane = otherLane(new Rng(seed ^ (s * 131 + w)), wave.realLane);
+            wave.shiftAt = wave.duration * 0.45;
+          }
+          if (w === 2) {
+            wave.doubleSmoke = true;
+            wave.parry = true;
+            wave.baitLane = bait();
+          }
         }
       }
       prev = landLane(wave);
@@ -170,7 +196,7 @@ export function buildPlan(seed: number): Plan {
     }
     heats.push(waves);
   }
-  return { seed, modifier, heats };
+  return { seed, modifier, boss, heats };
 }
 
 export function flatWaves(plan: Plan): Wave[] {

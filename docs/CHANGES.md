@@ -1,3 +1,15 @@
+## v3.3: readable popups, and a demo that can start anywhere
+
+- Popups now avoid each other. A boss phase can fire a parry, a strike and a stage clear in the same
+  second, and three 34px lines on one band were unreadable: each popup is measured and nudged up until
+  it clears the ones already drawn, so the newest line always stays legible.
+- `?stage=N` (demo mode only) starts the self-play run at a later stage by letting the bot play the
+  earlier stages at full speed first. Deterministic, so a late stage can be re-recorded exactly, and
+  the booth demo can be pointed at the boss for a visitor who wants to see it. The skipped stages'
+  clear banners are dropped, so the jump opens on a clean board.
+- Verified on real captures at 1280x720: LAST STAND 3/3 with two segments broken, and GAUNTLET 2/3
+  mid-sidestep, both uncropped with a clean HUD. 63 tests pass, `tsc` clean, `vite build` clean.
+
 ## v3.2: a second boss pattern
 
 - The boss is no longer one fixed sequence. `bossFor(seed)` rolls one of two patterns per run, so a

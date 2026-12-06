@@ -15,6 +15,13 @@ Judging reads Presentation as its own criterion, so the video has to show the ga
 | 1:55-2:15 | LAST STAND: three phases, boss bar breaking | "The last stand is three phases of everything you have learned." |
 | 2:15-2:30 | Results: rank, grades, boss broken, leaderboard | "Two and a half minutes a run. Kiosk mode, local leaderboard, no network, no account." |
 
+## Starting a take at a later stage
+
+A full run is about 200 seconds, longer than one capture window. `?stage=N` (0-based, demo mode only)
+lets the bot play the earlier stages at full speed before the first frame, so a late stage can be
+recorded on its own and still be the same deterministic run: `?demo=1&audio=1&stage=5&seed=1` opens on
+the boss. The skipped stages' clear banners are dropped, so the board is clean when the take starts.
+
 ## Recording with real game audio
 
 The recording rig now captures the game's own synthesised sound, not a music bed:

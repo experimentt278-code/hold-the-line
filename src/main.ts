@@ -17,6 +17,12 @@ const KIOSK = params.get('kiosk') === '1';
 const DEMO = params.get('demo') === '1';
 /** Demo mode is silent by default (a booth stand should not talk to an empty room); ?audio=1 records its sound. */
 const DEMO_AUDIO = DEMO && params.get('audio') === '1';
+/**
+ * Demo only: start the self-play run at a later stage (0-based), by letting the bot play the earlier
+ * stages at full speed before the first frame. Deterministic, so a later stage can be re-recorded
+ * exactly, and the booth demo can be pointed at the boss for a passing visitor.
+ */
+const DEMO_STAGE = DEMO ? Math.max(0, Math.min(5, Number(params.get('stage') ?? 0) || 0)) : 0;
 const VIEW = params.get('view');
 const FIXED_SEED = params.get('seed');
 const DAILY = params.get('daily') === '1';
@@ -163,6 +169,17 @@ function startAttract(): void {
   const seed = pickSeed();
   game = makeGame(seed, 1, true);
   attractBot = new Bot(game, 0, 0.85, seed);
+  if (DEMO_STAGE > 0) {
+    let guard = 0;
+    while (game.stageIndex < DEMO_STAGE && game.phase !== 'over' && guard++ < 60 * 300) {
+      attractBot.update();
+      game.step(1 / 60);
+    }
+    if (game.phase === 'over') startAttract();
+    // The skipped stages fired their own clear banners and popups on the way past; drop them so the
+    // stage we jump to opens on a clean board.
+    fx = newFx();
+  }
   ghost = null; ghostBot = null; ghostScore = null;
   lastStage = -1;
   banner = null;
@@ -475,6 +492,9 @@ function frame(now: number): void {
       acc -= STEP;
     }
     if (game.phase === 'over') startAttract();
+    // The skipped stages fired their own clear banners and popups on the way past; drop them so the
+    // stage we jump to opens on a clean board.
+    fx = newFx();
   } else if (mode === 'results') {
     resultsAge += dt;
     idle += dt;

@@ -410,10 +410,28 @@ export function drawParticles(ctx: CanvasRenderingContext2D, fx: Fx): void {
     else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.globalAlpha = 1;
-  for (const p of fx.popups) {
+  // A boss phase can fire a parry, a strike and a stage clear at once, and three popups drawn on the
+  // same band are unreadable. Each popup is measured and nudged up until it clears the ones already
+  // placed this frame, so the newest line always stays legible.
+  const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  ctx.save();
+  ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
+  for (const p of [...fx.popups].sort((a, b) => a.y - b.y)) {
     ctx.globalAlpha = Math.min(1, p.life * 2);
-    glowText(ctx, p.text, p.x, p.y, 34, p.color);
+    const half = ctx.measureText(p.text).width / 2 + 8;
+    let y = p.y;
+    for (let guard = 0; guard < 6; guard++) {
+      const box = { x0: p.x - half, x1: p.x + half, y0: y - 21, y1: y + 17 };
+      const hit = placed.find((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0);
+      if (hit === undefined) {
+        placed.push(box);
+        break;
+      }
+      y = hit.y0 - 26;
+    }
+    glowText(ctx, p.text, p.x, y, 34, p.color);
   }
+  ctx.restore();
   ctx.globalAlpha = 1;
 }
 

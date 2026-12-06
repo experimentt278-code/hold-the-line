@@ -13,6 +13,8 @@ import {
 
 const params = new URLSearchParams(location.search);
 const KIOSK = params.get('kiosk') === '1';
+/** Demo mode: the bot plays with the real HUD and no title overlay. Used for recording footage. */
+const DEMO = params.get('demo') === '1';
 const VIEW = params.get('view');
 const FIXED_SEED = params.get('seed');
 const DAILY = params.get('daily') === '1';
@@ -479,9 +481,9 @@ function frame(now: number): void {
   }
   updateFx(fx, dt);
 
-  if (mode === 'attract') drawAttract();
+  if (mode === 'attract' && !DEMO) drawAttract();
   else if (mode === 'results') drawResults();
-  else if (mode === 'play' && game.phase === 'loadout') {
+  else if ((mode === 'play' || (mode === 'attract' && DEMO)) && game.phase === 'loadout') {
     const p = game.players[0];
     const offers = game.offers[0] ?? [];
     drawLoadout(ctx, time, {
@@ -513,7 +515,7 @@ function frame(now: number): void {
       modifier: MODIFIER_TEXT[game.plan.modifier].name,
       bossHits: game.players[0].bossHits,
     });
-    if (mode === 'paused') drawPaused();
+    if (mode === 'paused' && !DEMO) drawPaused();
   }
   if (toastLife > 0) glowText(ctx, toast, W / 2, 680, 28, COLORS.yellow);
   requestAnimationFrame(frame);

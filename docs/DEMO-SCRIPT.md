@@ -15,6 +15,17 @@ Judging reads Presentation as its own criterion, so the video has to show the ga
 | 1:55-2:15 | LAST STAND: three phases, boss bar breaking | "The last stand is three phases of everything you have learned." |
 | 2:15-2:30 | Results: rank, grades, boss broken, leaderboard | "Two and a half minutes a run. Kiosk mode, local leaderboard, no network, no account." |
 
+## How the footage is captured
+`tools/record-demo.mjs` drives headless Chrome over the DevTools screencast protocol and writes numbered JPEG frames plus a `frames.json` of their real timestamps; `ffmpeg` assembles them into a 30 fps MP4 with the original pacing. The game exposes `?demo=1`, which runs the same bot the attract mode uses, with the real HUD and no title overlay, so a clean run can be recorded with no hands on the keyboard. `?demo=1&seed=7` reproduces the same run.
+
+```bash
+npm run build && npx vite preview --port 4173 &
+PAGE_URL="http://127.0.0.1:4173/?demo=1&seed=7" SECONDS=78 OUT_DIR=/tmp/frames node tools/record-demo.mjs
+# then concat the frames with their timestamps and encode
+```
+
+Known gaps in the draft: no audio (headless capture is silent, so the synthesised sound is added in the final recording), no captions or voice-over yet, and the between-stage loadout screen flashes past because demo mode uses the short attract loadout timer.
+
 ## Recording checklist
 - Start from `?seed=7&debug=1` so the same run can be re-shot.
 - Kiosk mode off, cursor hidden with a full-screen capture; no browser chrome.

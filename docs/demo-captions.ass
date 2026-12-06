@@ -1,0 +1,20 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,DejaVu Sans,27,&H00F2F6FF,&H00F2F6FF,&H00140A06,&H8C140A06,1,0,0,0,100,100,0,0,3,2,0,2,40,40,6,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.30,0:00:06.00,Cap,,0,0,0,,Read the tells. Hold the lane.
+Dialogue: 0,0:00:06.00,0:00:19.00,Cap,,0,0,0,,Stage 1: straight pushes. Every tell is honest.
+Dialogue: 0,0:00:19.00,0:00:29.00,Cap,,0,0,0,,Stage 2: fakes now. Trust the smoke, not the noise.
+Dialogue: 0,0:00:29.00,0:00:38.00,Cap,,0,0,0,,Stage 3: two smokes. Only the buy pips are true.
+Dialogue: 0,0:00:38.00,0:00:58.00,Cap,,0,0,0,,Stage 4: armour wants a parry. Rushes give no warning.
+Dialogue: 0,0:00:58.00,0:00:68.00,Cap,,0,0,0,,Stage 5: it sidesteps. Strike it before it moves.
+Dialogue: 0,0:00:68.00,0:00:78.00,Cap,,0,0,0,,Stage 6: the last stand, three phases of everything you have learned.

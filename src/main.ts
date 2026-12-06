@@ -137,7 +137,7 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
       else sound.win();
     },
     onLoadout: () => { if (!attract || DEMO_AUDIO) sound.tick(); },
-    onOver: () => { if (!attract) finishRun(); },
+    onOver: () => { if (!attract) finishRun(); else document.body.dataset.runEnded = '1'; },
   }, attract && !DEMO ? { loadoutTime: ATTRACT_LOADOUT } : {});
   return g;
 }
@@ -541,6 +541,10 @@ function frame(now: number): void {
     if (mode === 'paused' && !DEMO) drawPaused();
   }
   if (toastLife > 0) glowText(ctx, toast, W / 2, 680, 28, COLORS.yellow);
+  // The page says which screen it is on, so a recorder can stop at the results screen instead of at a
+  // guessed second count. Demo mode restarts itself, so this is the only reliable end signal.
+  if (document.body.dataset.phase !== mode) document.body.dataset.phase = mode;
+  if (document.body.dataset.game !== game.phase) document.body.dataset.game = game.phase;
   requestAnimationFrame(frame);
 }
 

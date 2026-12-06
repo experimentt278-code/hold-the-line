@@ -1,3 +1,18 @@
+## v3.5: one continuous take, with captions
+
+- The recorder now stops when the page says the run ended instead of at a guessed second. The page
+  publishes `data-game` (the simulation phase) and `data-run-ended` (set the moment a demo run
+  finishes), and `tools/record-demo.mjs` polls them. Frames are also written out as they are captured,
+  so a killed run still has its timings.
+- What that exposed: the self-play bot finishes a full six-stage run in about 78 seconds, so the
+  "restart" I had been seeing mid-video was the run completing and the attract loop starting again,
+  not the bot dying. Correcting an earlier note: the loadout-timer change was right on its own (the bot
+  should meet the same timer a player does) but it was not the cause of the restart.
+- Captions: `docs/demo-captions.ass` holds the burned-in caption track, one line per stage, timed
+  against the recorded run and checked in frame at each stage.
+- Result: a single continuous 78-second run, stages 1 to 6 in order, the game's own audio, captions at
+  the bottom clear of the HUD. 63 tests pass, `tsc` clean, `vite build` clean.
+
 ## v3.4: the demo bot plays a full game
 
 - Demo mode now uses the real between-stage loadout timer instead of the attract screen's 0.8 seconds.

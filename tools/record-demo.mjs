@@ -2,9 +2,10 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-const SECONDS = Number(process.env.SECONDS || 45);
 const URL_ = process.env.PAGE_URL || 'http://127.0.0.1:4173/';
 const OUT = process.env.OUT_DIR || '/tmp/frames';
+const STOP_ON_PHASE = process.env.STOP_ON_PHASE || '';
+const MAX_SECONDS = Number(process.env.SECONDS || 45);
 mkdirSync(OUT, { recursive: true });
 
 const chrome = spawn('google-chrome', [
@@ -50,6 +51,7 @@ ws.addEventListener('message', (ev) => {
     const name = `f${String(frames.length).padStart(5, '0')}.jpg`;
     writeFileSync(`${OUT}/${name}`, Buffer.from(data, 'base64'));
     frames.push({ name, ts: metadata.timestamp, w: metadata.deviceWidth, h: metadata.deviceHeight });
+    if (frames.length % 200 === 0) writeFileSync(`${OUT}/frames.json`, JSON.stringify({ url: URL_, seconds: MAX_SECONDS, chrome: 'partial', frames }, null, 0));
     ws.send(JSON.stringify({ id: ++id, method: 'Page.screencastFrameAck', params: { sessionId } }));
   }
 });
@@ -67,11 +69,20 @@ await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter
 }
 await sleep(300);
 await send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: 1280, maxHeight: 720, everyNthFrame: 1 });
+// Stop at the screen the page reports, not at a guessed second: demo mode restarts itself, so the
+// results screen is the only honest end of a run.
 const t0 = Date.now();
-await sleep(SECONDS * 1000);
+const deadline = t0 + MAX_SECONDS * 1000;
+while (Date.now() < deadline) {
+  await sleep(400);
+  if (!STOP_ON_PHASE) continue;
+  const res = await send('Runtime.evaluate', { expression: "document.body.dataset.runEnded ? 'run-ended' : (document.body.dataset.game || document.body.dataset.phase || '')", returnByValue: true });
+  const phase = res?.result?.value;
+  if (phase === STOP_ON_PHASE) break;
+}
 await send('Page.stopScreencast');
 ws.close();
 chrome.kill('SIGKILL');
-writeFileSync(`${OUT}/frames.json`, JSON.stringify({ url: URL_, seconds: SECONDS, chrome: ver.Browser, frames }, null, 0));
+writeFileSync(`${OUT}/frames.json`, JSON.stringify({ url: URL_, seconds: MAX_SECONDS, chrome: ver.Browser, frames }, null, 0));
 const span = frames.length ? frames[frames.length - 1].ts - frames[0].ts : 0;
 console.log(`captured ${frames.length} frames over ${span.toFixed(1)}s -> ${(frames.length / Math.max(span, 1)).toFixed(1)} fps`);

@@ -15,3 +15,12 @@ This file is meant to be honest and specific. The project was built by an AI age
 
 ## Why this split
 Junie is good for well-scoped, verifiable edits (tests, CI config). The game feel and tuning needed fast iteration with screenshots, which a headless terminal agent on a lite model does not do well. The `.junie` folder is committed so the setup is reproducible.
+
+## The rest of the JetBrains story: a Kotlin balance lab
+Junie is one JetBrains tool. The other is Kotlin, and the project uses it for something Junie cannot do from a terminal: an independent second implementation of the balance checks.
+
+`npm run export:golden` writes 280 deterministic bot runs to `docs/balance-golden.json`. `tools/balancelab/BalanceLab.kt` (Kotlin 2.1, JVM 11, built with `kotlinc`, no third-party libraries) parses that file with its own JSON reader and re-asserts 14 invariants: run counts, score sanity, hit and stage ceilings, boss phases only in the last stage, one grade per cleared stage, the read/correct/wave ordering, median score rising with bot skill, the skilled-bot-beats-coach margin, and identical replays of the same seed. It prints PASS/FAIL per invariant and exits non-zero on drift.
+
+Its first run failed, and the failure was useful: I had written the invariant as `correct <= reads`, but `reads` counts only early reads inside the grace window, so the true order is `reads <= correct <= waves`. The engine was right and the test was wrong. The check is now stated correctly in both the Kotlin lab and the docs. Last run: 14/14 pass, exit 0, medians 5,033 to 24,407 across seven bot skill levels.
+
+What this does not claim: no IDE, no Qodana run yet, and Junie was not used for the Kotlin file. `docs/TOOLING.md` is the full, plain-language account.

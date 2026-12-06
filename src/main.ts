@@ -138,7 +138,7 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
     },
     onLoadout: () => { if (!attract || DEMO_AUDIO) sound.tick(); },
     onOver: () => { if (!attract) finishRun(); },
-  }, attract ? { loadoutTime: ATTRACT_LOADOUT } : {});
+  }, attract && !DEMO ? { loadoutTime: ATTRACT_LOADOUT } : {});
   return g;
 }
 

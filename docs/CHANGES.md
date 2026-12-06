@@ -1,3 +1,11 @@
+## v3.4: the demo bot plays a full game
+
+- Demo mode now uses the real between-stage loadout timer instead of the attract screen's 0.8 seconds.
+  The short timer left the bot no time to buy upgrades, so its run drifted from the simulated one and
+  ended early; with the real timer the recorded run matches `simulateBotRun` and plays the whole game.
+- Recorded a 98-second draft from one seeded run: stages 1 to 6 with the game's own audio, a labelled
+  cut to the last stand, 1280x720, nothing cropped.
+
 ## v3.3: readable popups, and a demo that can start anywhere
 
 - Popups now avoid each other. A boss phase can fire a parry, a strike and a stage clear in the same

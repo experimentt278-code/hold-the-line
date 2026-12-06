@@ -36,8 +36,12 @@ Offline, no accounts, no data collected, deterministic seeds, kiosk mode, local 
 58 tests in 8 files, all passing. New coverage: strike break / miss / no charge / versus refusal, parry scoring, flanker landing lane, split pips are always the real lane, fog never produces an unreadable split, modifier determinism, boss kill bonus, grade thresholds, focus cap, session length under 180 s, skilled bot beats guessing bot.
 `npx tsc --noEmit` clean, `vite build` clean.
 
-## Known issue
-On the hosted File page the game canvas sits in a short iframe window, so the page shows a cropped view of the board. The game itself is fine at full size (verified in a standalone tab at 1280x720 and 968x545 inside the iframe). Next round: give the game its own top-level File page instead of a card embed.
+## Layout fix (same day, second pass)
+- The board is now sized from the box it actually sits in (the canvas parent), never from the window. Sizing from the window is what cropped the left and right lanes and the mission chips when the page was narrower than the window.
+- `canvas.focus()` on start was removed: it scrolled the host page to the canvas on load.
+- Hosted page CSS: `.htl-stage` is a 16:9 box and the canvas fills it, so the whole board is visible at any card width.
+- HUD overlaps fixed: the LAST STAND segments sit beside the stage title, FOCUS sits above its charges, the loadout grade is on the cleared line, and the results screen no longer draws BOSS BROKEN on top of BEAT THE COACH.
+- Verified on the published page and at 968x544 inside the page frame: LEFT/MID/RIGHT labels, the three mission chips, the coin counter, focus charges, modifier name and the core all inside the frame.
 
 
 ---

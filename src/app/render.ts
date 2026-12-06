@@ -486,29 +486,30 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
   }
 }
 
-/** LAST STAND boss: three phase segments that break one at a time. */
+/** LAST STAND boss: three phase segments beside the stage title, so nothing else is covered. */
 function drawBossBar(ctx: CanvasRenderingContext2D, hits: number, time: number): void {
-  const x0 = W / 2 - 190;
-  const y = 116;
-  glowText(ctx, 'LAST STAND', x0 - 14, y + 6, 18, COLORS.red, 'right', '800');
+  const segW = 42;
+  const gap = 6;
+  const x0 = W / 2 + 150;
+  const y = 15;
   for (let i = 0; i < 3; i++) {
-    const x = x0 + i * 136;
+    const x = x0 + i * (segW + gap);
     const broken = i < hits;
     ctx.save();
-    ctx.fillStyle = broken ? 'rgba(93,255,168,0.18)' : 'rgba(255,77,109,0.22)';
+    ctx.fillStyle = broken ? 'rgba(93,255,168,0.25)' : 'rgba(255,77,109,0.3)';
     ctx.strokeStyle = broken ? COLORS.green : COLORS.red;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(x, y, 128, 12, 6);
+    ctx.roundRect(x, y, segW, 11, 5);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
   }
-  const pulse = 0.5 + 0.5 * Math.sin(time * 6);
-  if (hits >= 3) glowText(ctx, 'BOSS BROKEN', x0 + 400, y + 6, 18, COLORS.green, 'left', '800');
+  const pulse = 0.55 + 0.45 * Math.sin(time * 6);
+  if (hits >= 3) glowText(ctx, 'BROKEN', x0 + 3 * (segW + gap) + 8, y + 6, 14, COLORS.green, 'left', '800');
   else {
     ctx.globalAlpha = pulse;
-    glowText(ctx, 'PHASE ' + (hits + 1), x0 + 400, y + 6, 16, COLORS.red, 'left', '700');
+    glowText(ctx, `PHASE ${hits + 1}`, x0 + 3 * (segW + gap) + 8, y + 6, 13, COLORS.red, 'left', '700');
     ctx.globalAlpha = 1;
   }
 }
@@ -557,16 +558,16 @@ function drawHud(ctx: CanvasRenderingContext2D, game: Game, opts: HudOpts): void
     // focus charges: one diamond per STRIKE you are holding
     const focus = opts.focus ?? p.focus;
     const maxFocus = opts.maxFocus ?? 1;
+    plainText(ctx, 'FOCUS', W - 40, 88, 14, 'rgba(255,210,63,0.85)', 'right', '700');
     for (let i = 0; i < maxFocus; i++) {
       ctx.save();
-      ctx.translate(W - 96 + i * 30, 104);
+      ctx.translate(W - 96 - (maxFocus - 1 - i) * 30 + 30, 116);
       ctx.rotate(Math.PI / 4);
       if (i < focus) { ctx.fillStyle = COLORS.yellow; ctx.shadowColor = COLORS.yellow; ctx.shadowBlur = 14; ctx.fillRect(-8, -8, 16, 16); }
       else { ctx.strokeStyle = 'rgba(255,210,63,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(-8, -8, 16, 16); }
       ctx.restore();
     }
-    plainText(ctx, 'FOCUS', W - 40, 104, 14, 'rgba(255,210,63,0.8)', 'right', '700');
-    if (opts.modifier && opts.modifier !== 'NONE') glowText(ctx, opts.modifier, W - 40, 148, 18, COLORS.violet, 'right', '700');
+    if (opts.modifier && opts.modifier !== 'NONE') glowText(ctx, opts.modifier, W - 40, 152, 17, COLORS.violet, 'right', '700');
   }
   // pause hint
   ctx.fillStyle = 'rgba(160,230,255,0.45)';
@@ -629,8 +630,7 @@ export interface LoadoutOpts {
 /** Between-stage loadout: three upgrade cards bought with coins earned in play. */
 export function drawLoadout(ctx: CanvasRenderingContext2D, time: number, o: LoadoutOpts): void {
   drawBackground(ctx, time);
-  glowText(ctx, `STAGE ${o.stageIndex} CLEARED`, W / 2, 78, 54, COLORS.green);
-  if (o.grade) glowText(ctx, `GRADE ${o.grade}`, W / 2, 118, 26, o.grade === 'S' ? COLORS.yellow : COLORS.cyan, 'center', '800');
+  glowText(ctx, `STAGE ${o.stageIndex} CLEARED${o.grade ? `  ·  GRADE ${o.grade}` : ''}`, W / 2, 78, 48, COLORS.green);
   glowText(ctx, `NEXT: STAGE ${o.stageIndex + 1}/${o.stageTotal}  ${o.stageName}`, W / 2, 130, 26, COLORS.cyan, 'center', '700');
   plainText(ctx, o.tagline, W / 2, 162, 19, 'rgba(160,230,255,0.8)', 'center', '600');
 

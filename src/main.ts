@@ -26,19 +26,14 @@ canvas.width = W;
 canvas.height = H;
 if (KIOSK) document.body.classList.add('kiosk');
 
-const EMBEDDED = window.self !== window.top;
-
 function fit(): void {
   // Size to the real host box so the 16:9 canvas never spills out of a page or an embed.
   // Embedded, only the host width matters: the page around it sets the height.
-  if (EMBEDDED) {
-    // The host page owns the box: fill it and let CSS keep the 16:9 shape.
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    return;
-  }
-  const availW = Math.max(320, window.innerWidth);
-  const availH = Math.max(240, window.innerHeight);
+  // Always size from the box the game actually sits in. A page can be narrower than the
+  // window (a card, an embed), and sizing from the window is what used to crop the board.
+  const host = canvas.parentElement;
+  const availW = Math.max(320, (host ? host.clientWidth : 0) || window.innerWidth);
+  const availH = Math.max(240, window.innerHeight || H);
   const s = Math.min(availW / W, availH / H);
   canvas.style.width = `${Math.floor(W * s)}px`;
   canvas.style.height = `${Math.floor(H * s)}px`;
@@ -359,7 +354,7 @@ function drawResults(): void {
   glowText(ctx, rank.blurb, W / 2, 160, 28, COLORS.white, 'center', '600');
   glowText(ctx, String(p.score), W / 2, 236, 88, COLORS.white);
   glowText(ctx, `Stage ${p.stage + 1}/${STAGES.length}   Accuracy ${acc}%   Reads ${p.reads}   Parries ${p.parries}   Strikes ${p.strikes}`, W / 2, 296, 24, 'rgba(160,230,255,0.95)', 'center', '600');
-  if (p.grades.length) glowText(ctx, `GRADES  ${p.grades.join(' ')}`, W / 2, 326, 22, COLORS.yellow, 'center', '800');
+  if (p.grades.length) glowText(ctx, `GRADES  ${p.grades.join(' ')}${p.bossHits >= 3 ? '   ·   BOSS BROKEN' : ''}`, W / 2, 326, 22, COLORS.yellow, 'center', '800');
   const upgradesTaken = p.upgrades;
   const kit = [
     upgradesTaken.extraHit ? `CORE +${upgradesTaken.extraHit}` : '',
@@ -370,12 +365,11 @@ function drawResults(): void {
     upgradesTaken.coinBonus ? 'MAGNET' : '',
   ].filter(Boolean).join('   ');
   if (kit) glowText(ctx, kit, W / 2, 356, 19, COLORS.cyan, 'center', '700');
-  if (p.bossHits >= 3) glowText(ctx, 'BOSS BROKEN', W / 2, 390, 30, COLORS.red, 'center', '800');
-  if (beatCoach) glowText(ctx, 'BEAT THE COACH', W / 2, 392, 34, COLORS.violet);
-  else if (ghostScore !== null && p.bossHits < 3) glowText(ctx, `Coach scored ${ghostScore}`, W / 2, 392, 24, COLORS.violet, 'center', '600');
+  if (beatCoach) glowText(ctx, 'BEAT THE COACH', W / 2, 398, 32, COLORS.violet);
+  else if (ghostScore !== null) glowText(ctx, `Coach scored ${ghostScore}`, W / 2, 398, 24, COLORS.violet, 'center', '600');
   if (game.missionLog.length) {
-    glowText(ctx, `MISSIONS CLEARED ${game.missionLog.length}`, W / 2, 418, 20, COLORS.yellow, 'center', '700');
-    game.missionLog.slice(-3).forEach((m, i) => glowText(ctx, `✓ ${m.text}`, W / 2, 446 + i * 22, 17, COLORS.green, 'center', '600'));
+    glowText(ctx, `MISSIONS CLEARED ${game.missionLog.length}`, W / 2, 452, 20, COLORS.yellow, 'center', '700');
+    game.missionLog.slice(-3).forEach((m, i) => glowText(ctx, `✓ ${m.text}`, W / 2, 478 + i * 20, 17, COLORS.green, 'center', '600'));
   }
   const entering = !saved && qualifies(board, p.score);
   if (entering) {
@@ -540,5 +534,4 @@ if (params.get('debug') === '1' || location.hash.includes('debug=1')) {
   };
 }
 if (VIEW !== 'leaderboard') startAttract();
-canvas.focus();
 requestAnimationFrame(frame);

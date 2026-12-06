@@ -9,7 +9,7 @@ mkdirSync(OUT, { recursive: true });
 
 const chrome = spawn('google-chrome', [
   '--headless=new', '--remote-debugging-port=9222', '--no-sandbox', '--disable-dev-shm-usage',
-  '--hide-scrollbars', '--mute-audio', '--force-device-scale-factor=1',
+  '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', ...(process.env.MUTE === '0' ? [] : ['--mute-audio']), '--force-device-scale-factor=1',
   '--window-size=1280,720', '--user-data-dir=/tmp/chrome-capture', 'about:blank',
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 chrome.stderr.on('data', () => {});

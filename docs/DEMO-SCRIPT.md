@@ -15,6 +15,22 @@ Judging reads Presentation as its own criterion, so the video has to show the ga
 | 1:55-2:15 | LAST STAND: three phases, boss bar breaking | "The last stand is three phases of everything you have learned." |
 | 2:15-2:30 | Results: rank, grades, boss broken, leaderboard | "Two and a half minutes a run. Kiosk mode, local leaderboard, no network, no account." |
 
+## Recording with real game audio
+
+The recording rig now captures the game's own synthesised sound, not a music bed:
+
+```bash
+pulseaudio -D --exit-idle-time=-1
+pactl load-module module-null-sink sink_name=htl
+parec --device=htl.monitor --format=s16le --rate=48000 --channels=2 --raw > /tmp/audio.raw &
+npm run build && npx vite preview --port 4173 &
+PULSE_SINK=htl MUTE=0 PAGE_URL="http://127.0.0.1:4173/?demo=1&audio=1&seed=7" SECONDS=180 OUT_DIR=/tmp/frames node tools/record-demo.mjs
+pkill -f 'parec --device'
+ffmpeg -f s16le -ar 48000 -ac 2 -i /tmp/audio.raw -ss <lead> -t <take> -c:a aac /tmp/take.m4a
+```
+
+Three things make it work and each is required: a null PulseAudio sink so the headless browser has somewhere to play, `--autoplay-policy=no-user-gesture-required` so the WebAudio context is allowed to start with no click, and `?audio=1` because demo mode is silent by design (a booth stand should not talk to an empty room). Verified on a 14-second take: the recorded track peaks at -10.8 dB with the game's own sound, and the frames come from the same browser session, so picture and sound stay in step.
+
 ## How the footage is captured
 `tools/record-demo.mjs` drives headless Chrome over the DevTools screencast protocol and writes numbered JPEG frames plus a `frames.json` of their real timestamps; `ffmpeg` assembles them into a 30 fps MP4 with the original pacing. The game exposes `?demo=1`, which runs the same bot the attract mode uses, with the real HUD and no title overlay, so a clean run can be recorded with no hands on the keyboard. `?demo=1&seed=7` reproduces the same run.
 

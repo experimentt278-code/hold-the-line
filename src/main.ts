@@ -15,6 +15,8 @@ const params = new URLSearchParams(location.search);
 const KIOSK = params.get('kiosk') === '1';
 /** Demo mode: the bot plays with the real HUD and no title overlay. Used for recording footage. */
 const DEMO = params.get('demo') === '1';
+/** Demo mode is silent by default (a booth stand should not talk to an empty room); ?audio=1 records its sound. */
+const DEMO_AUDIO = DEMO && params.get('audio') === '1';
 const VIEW = params.get('view');
 const FIXED_SEED = params.get('seed');
 const DAILY = params.get('daily') === '1';
@@ -86,13 +88,13 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
   fx = newFx();
   const g = new Game(seed, players, {
     onWaveStart: () => sound.tick(),
-    onSmoke: () => { fx.smokeAge = 0; if (!attract) sound.smoke(); },
-    onBaitFlash: () => { fx.flashAge = 0; if (!attract) sound.flash(); },
-    onPing: () => { fx.pingAge = 0; if (!attract) sound.ping(); },
-    onShift: () => { fx.shiftAge = 0; if (!attract) sound.shift(); },
+    onSmoke: () => { fx.smokeAge = 0; if (!attract || DEMO_AUDIO) sound.smoke(); },
+    onBaitFlash: () => { fx.flashAge = 0; if (!attract || DEMO_AUDIO) sound.flash(); },
+    onPing: () => { fx.pingAge = 0; if (!attract || DEMO_AUDIO) sound.ping(); },
+    onShift: () => { fx.shiftAge = 0; if (!attract || DEMO_AUDIO) sound.shift(); },
     onStrike: (_i, _w, outcome) => {
       fx.strikeAge = 0;
-      if (attract) return;
+      if (attract && !DEMO_AUDIO) return;
       if (outcome === 'break') {
         sound.broke();
         burst(fx, LANE_X[Math.max(0, Math.min(2, Math.round(g.players[0].pos)))] as number, 420, COLORS.yellow, 40, 340);
@@ -111,24 +113,24 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
           const p = g.players[r.player];
           burst(fx, px, 560, r.clutch ? COLORS.yellow : COLORS.cyan, r.clutch ? 36 : 22);
           fx.popups.push({ x: px + (r.player ? 40 : -40), y: 500, text: `+${r.gained}${r.read ? ' READ' : ''}${r.clutch ? ' CLUTCH' : ''}${r.parried ? ' PARRY' : ''}`, color: r.parried ? COLORS.violet : r.read ? COLORS.green : COLORS.white, life: 1.2 });
-          if (!attract) sound.good(p.combo);
+          if (!attract || DEMO_AUDIO) sound.good(p.combo);
         } else {
           fx.shake = 1;
           fx.hitFlash = 1;
           burst(fx, 640, 620, COLORS.red, 30, 320);
           fx.popups.push({ x: 640, y: 560, text: 'CORE HIT', color: COLORS.red, life: 1.2 });
-          if (!attract) sound.bad();
+          if (!attract || DEMO_AUDIO) sound.bad();
         }
       }
     },
     onStageClear: (stage, grades) => {
-      if (attract) return;
+      if (attract && !DEMO_AUDIO) return;
       confetti(fx);
       fx.popups.push({ x: 640, y: 300, text: `STAGE ${stage + 1} CLEARED  ${grades[0] ?? ''}`, color: COLORS.yellow, life: 2 });
       if (stage === STAGES.length - 1) sound.fanfare();
       else sound.win();
     },
-    onLoadout: () => { if (!attract) sound.tick(); },
+    onLoadout: () => { if (!attract || DEMO_AUDIO) sound.tick(); },
     onOver: () => { if (!attract) finishRun(); },
   }, attract ? { loadoutTime: ATTRACT_LOADOUT } : {});
   return g;

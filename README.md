@@ -1,6 +1,6 @@
 # Hold the Line
 
-A booth arcade game: three lanes, one Core, two and a half minutes of reading fakes. Six stages ending in a three-phase boss, focus charges you spend on strikes, parries against armour, coins to spend on upgrades between stages, stage grades, missions that pay bonuses, and a two-player mode on one keyboard.
+A booth arcade game: three lanes, one Core, up to two and a half minutes of reading fakes. Six stages ending in a three-phase boss, focus charges you spend on strikes, parries against armour, coins to spend on upgrades between stages, stage grades, missions that pay bonuses, and a two-player mode on one keyboard.
 
 Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3 (Event Mini Game). It runs in any modern browser with no install, no account, no network call and no data collected. All names, art and sound are original and generated in code.
 
@@ -29,7 +29,7 @@ Every tell has a shape as well as a colour, so the game does not rely on colour 
 
 ## Stages
 
-Six stages, three waves each. A clean run is about two minutes twenty-eight; most runs end earlier.
+Six stages, three waves each. A run is at most about two minutes thirty with the six loadouts played out (a test keeps it under three minutes for several seeds); a clean run ends sooner, because a correct read resolves a wave early. The self-play bot's perfect run finishes in about eighty-six seconds.
 
 | Stage | Name | What changes |
 | --- | --- | --- |

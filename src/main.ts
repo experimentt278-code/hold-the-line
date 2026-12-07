@@ -175,7 +175,9 @@ function startAttract(): void {
       attractBot.update();
       game.step(1 / 60);
     }
-    if (game.phase === 'over') startAttract();
+    // Demo mode holds on the results screen: the video's ending is the run's own scorecard, not a
+    // loop back to the title.
+    if (game.phase === 'over') { if (DEMO) { if (mode === 'attract') finishRun(); } else startAttract(); }
     // The skipped stages fired their own clear banners and popups on the way past; drop them so the
     // stage we jump to opens on a clean board.
     fx = newFx();
@@ -191,6 +193,9 @@ function finishRun(): void {
   idle = 0;
   initials = '';
   saved = false;
+  // A demo run is the bot's run, so it is filed under the bot's own initials: the scorecard shows a
+  // working leaderboard without inventing a human player.
+  if (DEMO && !versus && qualifies(board, game.players[0].score)) { initials = 'BOT'; saveScore(); }
   if (!versus && ghostScore !== null && game.players[0].score > ghostScore) {
     beatCoach = true;
     confetti(fx);
@@ -389,20 +394,20 @@ function drawResults(): void {
   if (beatCoach) glowText(ctx, 'BEAT THE COACH', W / 2, 398, 32, COLORS.violet);
   else if (ghostScore !== null) glowText(ctx, `Coach scored ${ghostScore}`, W / 2, 398, 24, COLORS.violet, 'center', '600');
   if (game.missionLog.length) {
-    glowText(ctx, `MISSIONS CLEARED ${game.missionLog.length}`, W / 2, 452, 20, COLORS.yellow, 'center', '700');
-    game.missionLog.slice(-3).forEach((m, i) => glowText(ctx, `✓ ${m.text}`, W / 2, 478 + i * 20, 17, COLORS.green, 'center', '600'));
+    glowText(ctx, `MISSIONS CLEARED ${game.missionLog.length}`, W / 2, 424, 20, COLORS.yellow, 'center', '700');
+    game.missionLog.slice(-3).forEach((m, i) => glowText(ctx, `✓ ${m.text}`, W / 2, 446 + i * 18, 17, COLORS.green, 'center', '600'));
   }
-  const entering = !saved && qualifies(board, p.score);
+  const entering = !DEMO && !saved && qualifies(board, p.score);
   if (entering) {
     const shown = (initials + '___').slice(0, 3).split('').join(' ');
-    glowText(ctx, 'NEW HIGH SCORE: TYPE 3 LETTERS, ENTER', W / 2, 520, 28, COLORS.yellow);
-    glowText(ctx, shown, W / 2, 575, 64, COLORS.white);
-    glowText(ctx, 'initials only, no personal data', W / 2, 620, 18, 'rgba(160,230,255,0.6)', 'center', '600');
+    glowText(ctx, 'NEW HIGH SCORE: TYPE 3 LETTERS, ENTER', W / 2, 522, 28, COLORS.yellow);
+    glowText(ctx, shown, W / 2, 580, 64, COLORS.white);
+    glowText(ctx, 'initials only, no personal data', W / 2, 630, 18, 'rgba(160,230,255,0.6)', 'center', '600');
   } else {
     ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 4);
-    glowText(ctx, 'PLAY AGAIN: ENTER OR TAP', W / 2, 540, 44, COLORS.orange);
+    glowText(ctx, 'PLAY AGAIN: ENTER OR TAP', W / 2, 560, 44, COLORS.orange);
     ctx.globalAlpha = 1;
-    glowText(ctx, 'S saves a score card image', W / 2, 596, 20, 'rgba(160,230,255,0.7)', 'center', '600');
+    glowText(ctx, 'S saves a score card image', W / 2, 616, 20, 'rgba(160,230,255,0.7)', 'center', '600');
   }
   drawMiniBoard(40, 40, 10);
   glowText(ctx, `seed ${seedUsed}`, W - 20, H - 14, 16, 'rgba(160,230,255,0.4)', 'right', '600');
@@ -487,18 +492,24 @@ function frame(now: number): void {
     idle += dt;
     acc += dt;
     while (acc >= STEP) {
-      attractBot?.update();
+      // The demo plays the first loadout at its real 6.5 s timer so the grade, the coins and the
+      // upgrade shelf stay on screen long enough to read; every other stage keeps the bot's pace.
+      const holdLoadout = DEMO && game.phase === 'loadout' && game.stageIndex === 1 && game.timeLeft > 0.2;
+      if (!holdLoadout) attractBot?.update();
       game.step(STEP);
       acc -= STEP;
     }
-    if (game.phase === 'over') startAttract();
+    // Demo mode holds on the results screen: the video's ending is the run's own scorecard, not a
+    // loop back to the title.
+    if (game.phase === 'over') { if (DEMO) { if (mode === 'attract') finishRun(); } else startAttract(); }
     // The skipped stages fired their own clear banners and popups on the way past; drop them so the
     // stage we jump to opens on a clean board.
     fx = newFx();
   } else if (mode === 'results') {
     resultsAge += dt;
     idle += dt;
-    if (KIOSK && resultsAge > 30) startAttract();
+    if (DEMO) { /* hold the scorecard for the camera */ }
+    else if (KIOSK && resultsAge > 30) startAttract();
     else if (!KIOSK && idle > 60) startAttract();
   }
   updateFx(fx, dt);
@@ -545,6 +556,7 @@ function frame(now: number): void {
   // guessed second count. Demo mode restarts itself, so this is the only reliable end signal.
   if (document.body.dataset.phase !== mode) document.body.dataset.phase = mode;
   if (document.body.dataset.game !== game.phase) document.body.dataset.game = game.phase;
+  if (document.body.dataset.stage !== String(game.stageIndex)) document.body.dataset.stage = String(game.stageIndex);
   requestAnimationFrame(frame);
 }
 

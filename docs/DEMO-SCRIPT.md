@@ -15,6 +15,21 @@ Judging reads Presentation as its own criterion, so the video has to show the ga
 | 1:55-2:15 | LAST STAND: three phases, boss bar breaking | "The last stand is three phases of everything you have learned." |
 | 2:15-2:30 | Results: rank, grades, boss broken, leaderboard | "Two and a half minutes a run. Kiosk mode, local leaderboard, no network, no account." |
 
+## The finished take
+
+`/downloads/htl-demo-final.mp4` (also kept with the release): 94.7 s, 1280x720, 30 fps, one continuous
+seeded run of stages 1 to 6 that ends on the results screen. The game's own audio sits under a
+generated voice-over, one take per script line, and the burned captions are timed to those takes.
+
+How the picture and the voice are joined: the recorder's `marks` list gives the second each stage and
+phase begins, each narration line is placed at the beat it describes, and the caption for a line runs
+from its start to its start plus its audio duration. Captions sit in the bottom strip, clear of the
+pips and the core; the loadout line uses a raised style so it does not cover the buy prompt.
+
+A run is about one minute fifty-five with the between-stage loadouts played out (76.2 s of waves and
+rests plus six 6.5 s loadouts). The self-play bot finishes in about 86 s because it skips most
+loadouts, which is why the narration says "under two minutes" and not two and a half.
+
 ## Starting a take at a later stage
 
 A full run is about 200 seconds, longer than one capture window. `?stage=N` (0-based, demo mode only)
@@ -47,8 +62,10 @@ PAGE_URL="http://127.0.0.1:4173/?demo=1&seed=7" SECONDS=78 OUT_DIR=/tmp/frames n
 # then concat the frames with their timestamps and encode
 ```
 
-Known gaps in the draft: no audio (headless capture is silent, so the synthesised sound is added in the final recording), no captions or voice-over yet, and the between-stage loadout screen flashes past because demo mode uses the short attract loadout timer.
-
+Earlier draft's gaps, now closed: the capture was silent (the synthesised sound is recorded through a
+null PulseAudio sink in the final rig), there were no captions or voice-over, and the between-stage
+loadout flashed past. Demo mode now holds the first loadout for its real timer, so the grade, coins
+and shelf are readable, and the run ends on the scorecard.
 ## Recording checklist
 - Start from `?seed=7&debug=1` so the same run can be re-shot.
 - Kiosk mode off, cursor hidden with a full-screen capture; no browser chrome.

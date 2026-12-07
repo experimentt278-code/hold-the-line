@@ -3,18 +3,21 @@ ScriptType: v4.00+
 PlayResX: 1280
 PlayResY: 720
 WrapStyle: 2
-ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,DejaVu Sans,27,&H00F2F6FF,&H00F2F6FF,&H00140A06,&H8C140A06,1,0,0,0,100,100,0,0,3,2,0,2,40,40,6,1
+Style: Cap,DejaVu Sans,25,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,3,9,0,2,30,30,8,1
+Style: CapHigh,DejaVu Sans,25,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,3,9,0,2,30,30,100,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.30,0:00:06.00,Cap,,0,0,0,,Read the tells. Hold the lane.
-Dialogue: 0,0:00:06.00,0:00:19.00,Cap,,0,0,0,,Stage 1: straight pushes. Every tell is honest.
-Dialogue: 0,0:00:19.00,0:00:29.00,Cap,,0,0,0,,Stage 2: fakes now. Trust the smoke, not the noise.
-Dialogue: 0,0:00:29.00,0:00:38.00,Cap,,0,0,0,,Stage 3: two smokes. Only the buy pips are true.
-Dialogue: 0,0:00:38.00,0:00:58.00,Cap,,0,0,0,,Stage 4: armour wants a parry. Rushes give no warning.
-Dialogue: 0,0:00:58.00,0:00:68.00,Cap,,0,0,0,,Stage 5: it sidesteps. Strike it before it moves.
-Dialogue: 0,0:00:68.00,0:00:78.00,Cap,,0,0,0,,Stage 6: the last stand, three phases of everything you have learned.
+Dialogue: 0,0:00:00.80,0:00:06.39,Cap,,0,0,0,,A booth game you can learn in ten seconds: read the tells, hold the lane.
+Dialogue: 0,0:00:06.50,0:00:14.97,Cap,,0,0,0,,Every tell is honest. Smoke is the push. Pips are the buy. Footsteps are noise.
+Dialogue: 0,0:00:18.30,0:00:25.73,CapHigh,,0,0,0,,Between stages: a grade, coins, one upgrade. Eleven in the pool.
+Dialogue: 0,0:00:26.20,0:00:32.23,Cap,,0,0,0,,The fakes cost you the core. Three hits and the run is over.
+Dialogue: 0,0:00:36.60,0:00:41.31,Cap,,0,0,0,,DARK MAP gives you two smokes. Only the buy pips are true.
+Dialogue: 0,0:00:46.50,0:00:52.45,Cap,,0,0,0,,Focus buys a strike. Read early and you can break the push before it lands.
+Dialogue: 0,0:00:56.00,0:01:00.35,Cap,,0,0,0,,Armour answers to timing: parry in the last half second.
+Dialogue: 0,0:01:06.20,0:01:11.59,Cap,,0,0,0,,Flankers sidestep. Strike them before they move, or follow.
+Dialogue: 0,0:01:14.20,0:01:19.31,Cap,,0,0,0,,The last stand is three phases of everything you have learned.
+Dialogue: 0,0:01:27.20,0:01:33.99,Cap,,0,0,0,,Under two minutes a run. Kiosk mode, local leaderboard, no network, no account.

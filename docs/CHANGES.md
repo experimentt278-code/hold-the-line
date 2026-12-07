@@ -1,4 +1,20 @@
-## v3.5: one continuous take, with captions
+## v3.6: the demo ends on the scorecard, with a voice-over
+
+- Demo mode now holds on the results screen instead of looping back to the attract screen. The page
+  still sets `data-run-ended`, and `tools/record-demo.mjs` takes `TAIL=<seconds>` so a take records the
+  scorecard after the last wave. The recorder also writes a `marks` list (phase and stage with a
+  timestamp every 400 ms), which is what the narration and captions are timed against.
+- A demo run files its own score on the local board under the initials `BOT`. It is the bot's run, so
+  the scorecard shows a working leaderboard without inventing a human player, and the initials prompt
+  is skipped in demo mode.
+- Demo mode plays the first between-stage loadout at the real 6.5 s timer so the grade, the coins and
+  the upgrade shelf stay on screen long enough to read. Every other stage keeps the bot's pace.
+- Fixed a layout bug on the results screen: the last three mission lines printed on top of the PLAY
+  AGAIN line. The mission block now sits above it with its own band.
+- Final demo: one continuous 94.7 s run at 1280x720, the game's own audio under a generated voice-over,
+  captions burned from `docs/demo-captions.ass` and timed to each spoken line. Every claim in the
+  captions is visible in the frame at that moment.
+
 
 - The recorder now stops when the page says the run ended instead of at a guessed second. The page
   publishes `data-game` (the simulation phase) and `data-run-ended` (set the moment a demo run

@@ -69,9 +69,17 @@ Correct hold +100, early read +50, clutch rotation +40, parry +120, strike break
 
 ```
 npm ci
-npm test        # vitest: 58 tests across sim, v3 mechanics, missions, upgrades, stages, balance, leaderboard
+npm test        # vitest: 63 tests across sim, v3 mechanics, missions, upgrades, stages, balance, leaderboard
 npm run build   # tsc --noEmit && vite build
 npx vite preview
 ```
 
 TypeScript strict, Vite, canvas 2D, no runtime dependencies. The simulation (`src/sim`) is pure and deterministic: no `Math.random`, no DOM, no network.
+
+## Tooling
+
+`docs/TOOLING.md` is the write-up of what was used to build this and what each tool contributed: TypeScript and Vite for the game, Vitest for the suite, JetBrains Junie for bounded edits that were reviewed and re-verified, Kotlin for an independent balance lab that re-reads the exported golden runs, and headless Chrome plus ffmpeg for the capture rig. `docs/METHODOLOGY.md` covers how balance and session length are measured rather than guessed.
+
+## License
+
+MIT, see [LICENSE](LICENSE). All names, art and sound are original and generated in code.

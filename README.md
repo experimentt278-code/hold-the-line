@@ -9,7 +9,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3 (Event 
 - Solo: tap or press any key on the attract screen.
 - Two players on one screen: press **V** on the attract screen (P1 A/D, P2 arrows).
 - Controls: **A / D** or **arrow keys** (hold to slide), tap a lane on touch screens, or a gamepad stick or d-pad. **SPACE** strikes or parries. **P** or **Esc** pauses, **M** mutes.
-- Between stages: **1 / 2 / 3** buys an upgrade, **Enter** skips. The screen moves on by itself after 8 seconds.
+- Between stages: **1 / 2 / 3** buys an upgrade, **Enter** skips. The screen moves on by itself after 6.5 seconds.
 - Press **S** on the results screen to save a score card image.
 
 ### How to read a wave

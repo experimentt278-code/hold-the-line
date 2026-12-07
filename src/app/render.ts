@@ -149,8 +149,8 @@ function drawLanes(ctx: CanvasRenderingContext2D, game: Game, time: number): voi
     laneShape(ctx, l, x - 70, TOP - 26, 11);
     ctx.fill();
     glowText(ctx, ['LEFT', 'MID', 'RIGHT'][l], x + 8, TOP - 26, 22, 'rgba(160,230,255,0.9)', 'center', '700');
-    // buy pips (shape-coded): 1 to 3 diamonds
-    if (w) {
+    // buy pips (shape-coded): 1 to 3 diamonds. FOG hides them: the smoke is the only tell.
+    if (w && game.plan.modifier !== 'fog') {
       const n = w.buy[l];
       for (let i = 0; i < 3; i++) {
         const px = x - 40 + i * 40;
@@ -170,8 +170,10 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
   if (!w) return;
   const t = game.t;
   const truth = landLane(w);
-  // footstep ripples: flicker with noise intensity
+  // footstep ripples: flicker with noise intensity. BLACKOUT kills them, so the smoke and pips carry the read.
+  const ripples = game.plan.modifier !== 'blackout';
   for (const l of [0, 1, 2] as Lane[]) {
+    if (!ripples) break;
     const n = noiseAt(w, l, t);
     const x = LANE_X[l];
     for (let i = 0; i < 3; i++) {

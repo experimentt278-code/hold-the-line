@@ -1,3 +1,11 @@
+## v3.7 - run modifiers are real, and a clean demo seed
+
+- FOG now actually hides the buy pips and BLACKOUT actually removes the footstep ripples. Both were
+  named in the HUD with nothing behind them: a judge could roll FOG and still see every pip.
+- README said the between-stage screen moves on after 8 seconds; the timer is 6.5.
+- The demo video is re-shot on seed 63 (CLEAR SKIES) so the tells the narration names are all visible,
+  with captions positioned so they never cover the core or the scorecard.
+
 ## v3.6: the demo ends on the scorecard, with a voice-over
 
 - Demo mode now holds on the results screen instead of looping back to the attract screen. The page

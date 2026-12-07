@@ -17,8 +17,8 @@ Judging reads Presentation as its own criterion, so the video has to show the ga
 
 ## The finished take
 
-`/downloads/htl-demo-final.mp4` (also kept with the release): 94.7 s, 1280x720, 30 fps, one continuous
-seeded run of stages 1 to 6 that ends on the results screen. The game's own audio sits under a
+`/downloads/htl-demo-final.mp4` (also kept with the release): 91.5 s, 1280x720, 30 fps, one continuous
+seeded run of stages 1 to 6 (seed 63, which rolls CLEAR SKIES, so every tell is on screen) that ends on the results screen. The game's own audio sits under a
 generated voice-over, one take per script line, and the burned captions are timed to those takes.
 
 How the picture and the voice are joined: the recorder's `marks` list gives the second each stage and
@@ -46,7 +46,7 @@ pulseaudio -D --exit-idle-time=-1
 pactl load-module module-null-sink sink_name=htl
 parec --device=htl.monitor --format=s16le --rate=48000 --channels=2 --raw > /tmp/audio.raw &
 npm run build && npx vite preview --port 4173 &
-PULSE_SINK=htl MUTE=0 PAGE_URL="http://127.0.0.1:4173/?demo=1&audio=1&seed=7" SECONDS=180 OUT_DIR=/tmp/frames node tools/record-demo.mjs
+PULSE_SINK=htl MUTE=0 PAGE_URL="http://127.0.0.1:4173/?demo=1&audio=1&seed=63" SECONDS=180 OUT_DIR=/tmp/frames node tools/record-demo.mjs
 pkill -f 'parec --device'
 ffmpeg -f s16le -ar 48000 -ac 2 -i /tmp/audio.raw -ss <lead> -t <take> -c:a aac /tmp/take.m4a
 ```
@@ -54,11 +54,11 @@ ffmpeg -f s16le -ar 48000 -ac 2 -i /tmp/audio.raw -ss <lead> -t <take> -c:a aac 
 Three things make it work and each is required: a null PulseAudio sink so the headless browser has somewhere to play, `--autoplay-policy=no-user-gesture-required` so the WebAudio context is allowed to start with no click, and `?audio=1` because demo mode is silent by design (a booth stand should not talk to an empty room). Verified on a 14-second take: the recorded track peaks at -10.8 dB with the game's own sound, and the frames come from the same browser session, so picture and sound stay in step.
 
 ## How the footage is captured
-`tools/record-demo.mjs` drives headless Chrome over the DevTools screencast protocol and writes numbered JPEG frames plus a `frames.json` of their real timestamps; `ffmpeg` assembles them into a 30 fps MP4 with the original pacing. The game exposes `?demo=1`, which runs the same bot the attract mode uses, with the real HUD and no title overlay, so a clean run can be recorded with no hands on the keyboard. `?demo=1&seed=7` reproduces the same run.
+`tools/record-demo.mjs` drives headless Chrome over the DevTools screencast protocol and writes numbered JPEG frames plus a `frames.json` of their real timestamps; `ffmpeg` assembles them into a 30 fps MP4 with the original pacing. The game exposes `?demo=1`, which runs the same bot the attract mode uses, with the real HUD and no title overlay, so a clean run can be recorded with no hands on the keyboard. `?demo=1&seed=63` reproduces the same run.
 
 ```bash
 npm run build && npx vite preview --port 4173 &
-PAGE_URL="http://127.0.0.1:4173/?demo=1&seed=7" SECONDS=78 OUT_DIR=/tmp/frames node tools/record-demo.mjs
+PAGE_URL="http://127.0.0.1:4173/?demo=1&seed=63" SECONDS=78 OUT_DIR=/tmp/frames node tools/record-demo.mjs
 # then concat the frames with their timestamps and encode
 ```
 
@@ -67,7 +67,7 @@ null PulseAudio sink in the final rig), there were no captions or voice-over, an
 loadout flashed past. Demo mode now holds the first loadout for its real timer, so the grade, coins
 and shelf are readable, and the run ends on the scorecard.
 ## Recording checklist
-- Start from `?seed=7&debug=1` so the same run can be re-shot.
+- Start from `?seed=63&debug=1` so the same run can be re-shot.
 - Kiosk mode off, cursor hidden with a full-screen capture; no browser chrome.
 - Capture the whole board: 1280x720 canvas, nothing cropped, no scrollbars.
 - Every claim in the captions is visible in the frame at that moment. No claim about money, prizes or placement.

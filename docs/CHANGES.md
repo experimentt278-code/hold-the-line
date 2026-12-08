@@ -1,3 +1,12 @@
+## v3.8 - the tells name themselves
+
+- Every tell is now named in-game the first time it appears in a run: smoke, buy pips, footstep
+  ripples, a rush, an armoured plate. One line at a time, held for about three seconds, in the lane
+  the tell is in. The strongest tell goes first, so the noise never teaches before the signal.
+- A newcomer learns the vocabulary inside the first wave instead of from the README, and a returning
+  player sees each line once per run and then never again. Purely visual: the simulation is untouched,
+  so the 63 tests and the balance invariants are unchanged.
+
 ## v3.7 - run modifiers are real, and a clean demo seed
 
 - FOG now actually hides the buy pips and BLACKOUT actually removes the footstep ripples. Both were

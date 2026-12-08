@@ -36,6 +36,63 @@ export const COLORS = { bg: '#060b1a', navy: '#0b1633', cyan: '#37e6ff', cyanDim
 /** Deterministic cloud layer: visual only. */
 const clouds = Array.from({ length: 9 }, (_, i) => ({ x: (i * 173) % W, y: 40 + ((i * 97) % 600), s: 0.6 + ((i * 37) % 10) / 10, v: 6 + (i % 4) * 4 }));
 
+/**
+ * First-time tell captions: each tell type is named once per run, at the moment it first appears.
+ * A newcomer learns the vocabulary inside the game instead of from a README; a returning player
+ * sees each line once and then never again. Visual only: the simulation never reads this.
+ */
+const seenTells = new Set<string>();
+let captionRunKey = '';
+const captionQueue: { text: string; x: number; y: number; color: string; prio: number }[] = [];
+let activeCaption: { text: string; x: number; y: number; color: string; born: number; prio: number } | null = null;
+
+/** Name a tell the first time it appears, and hold the line on screen for a few seconds. */
+function tellCaption(ctx: CanvasRenderingContext2D, key: string, text: string, x: number, y: number, color: string, now: number, prio = 2): void {
+  if (!seenTells.has(key)) {
+    seenTells.add(key);
+    captionQueue.push({ text, x, y, color, prio });
+    captionQueue.sort((a, b) => a.prio - b.prio);
+  }
+  // a stronger tell arriving in the same moment takes the line: the noise must not teach first
+  if (activeCaption && captionQueue.length && activeCaption.prio > captionQueue[0].prio && now - activeCaption.born < 0.5) {
+    captionQueue.push(activeCaption);
+    captionQueue.sort((a, b) => a.prio - b.prio);
+    activeCaption = null;
+  }
+  // one line at a time: a queue keeps a second new tell from swallowing the first
+  if ((!activeCaption || now - activeCaption.born > 3.2) && captionQueue.length) {
+    const next = captionQueue.shift() as { text: string; x: number; y: number; color: string; prio: number };
+    activeCaption = { ...next, born: now };
+  }
+  if (!activeCaption) return;
+  const age = now - activeCaption.born;
+  if (age > 3.2) { activeCaption = null; return; }
+  const alpha = age < 0.18 ? age / 0.18 : age > 2.6 ? Math.max(0, (3.2 - age) / 0.6) : 1;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = '700 17px system-ui, sans-serif';
+  const tw = ctx.measureText(activeCaption.text).width;
+  const bw = tw + 36;
+  const bx = Math.max(10, Math.min(W - bw - 10, activeCaption.x - bw / 2));
+  const by = activeCaption.y;
+  ctx.fillStyle = 'rgba(4,9,18,0.88)';
+  ctx.strokeStyle = activeCaption.color;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(bx, by - 17, bw, 32, 16);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = activeCaption.color;
+  ctx.beginPath();
+  ctx.arc(bx + 15, by - 1, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#eaf6ff';
+  ctx.fillText(activeCaption.text, bx + 27, by + 1);
+  ctx.restore();
+}
+
 export function drawBackground(ctx: CanvasRenderingContext2D, time: number): void {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#0a1a3f');
@@ -152,6 +209,7 @@ function drawLanes(ctx: CanvasRenderingContext2D, game: Game, time: number): voi
     // buy pips (shape-coded): 1 to 3 diamonds. FOG hides them: the smoke is the only tell.
     if (w && game.plan.modifier !== 'fog') {
       const n = w.buy[l];
+      if (n > 0) tellCaption(ctx, 'pips', 'PIPS = how heavy the buy is', x, TOP + 60, COLORS.orange, time, 1);
       for (let i = 0; i < 3; i++) {
         const px = x - 40 + i * 40;
         ctx.save();
@@ -176,6 +234,7 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
     if (!ripples) break;
     const n = noiseAt(w, l, t);
     const x = LANE_X[l];
+    if (n > 0.45) tellCaption(ctx, 'ripples', 'RIPPLES = noise, not the truth', x, TOP + 60, COLORS.white, time, 3);
     for (let i = 0; i < 3; i++) {
       const phase = (time * 1.6 + i / 3 + l * 0.17) % 1;
       const y = TOP + 120 + i * 90;
@@ -196,6 +255,7 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
     const lanes: Lane[] = w.type === 'rush' ? [] : w.doubleSmoke && w.baitLane !== null ? [w.realLane, w.baitLane] : [w.realLane];
     for (const lane of lanes) {
       const x = LANE_X[lane];
+      tellCaption(ctx, 'smoke', 'SMOKE = the real lane', x, TOP + 60, COLORS.white, time, 0);
       ctx.save();
       ctx.globalAlpha = Math.max(0, 0.75 - a * 0.28);
       for (let k = 0; k < 7; k++) {
@@ -218,6 +278,7 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
   if (w.type === 'rush' && fx.smokeAge < 0.55) {
     const a = fx.smokeAge;
     const x = LANE_X[w.realLane];
+    tellCaption(ctx, 'rush', 'RUSH = 2.7s, get there now', x, TOP + 60, COLORS.orange, time, 0);
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - a / 0.55);
     ctx.fillStyle = '#fff';
@@ -293,6 +354,7 @@ function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: numb
   // armoured push: a plate ring on the landing lane, and a parry window that closes
   if (w.parry) {
     const x = LANE_X[truth];
+    tellCaption(ctx, 'plate', 'ARMOURED = hold, or parry the last 0.5s', x, TOP + 60, COLORS.violet, time, 1);
     ctx.save();
     ctx.strokeStyle = 'rgba(201,182,255,0.75)';
     ctx.lineWidth = 3;
@@ -482,6 +544,12 @@ export interface HudOpts {
 }
 
 export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game | null, fx: Fx, time: number, opts: HudOpts): void {
+  // a new run starts at stage 1 wave 1: that is when the first-time captions are armed again
+  if (game.stageIndex === 0 && game.index === 0 && game.phase === 'wave') {
+    if (captionRunKey !== 'run') { seenTells.clear(); captionQueue.length = 0; activeCaption = null; captionRunKey = 'run'; }
+  } else if (game.stageIndex !== 0 || game.index !== 0) {
+    captionRunKey = '';
+  }
   ctx.save();
   if (fx.shake > 0) ctx.translate(Math.sin(time * 90) * fx.shake * 14, Math.cos(time * 77) * fx.shake * 10);
   drawBackground(ctx, time);

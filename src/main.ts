@@ -490,9 +490,9 @@ function drawBoardView(): void {
       const y = 214 + i * 52;
       const col = i === 0 ? COLORS.yellow : COLORS.white;
       glowText(ctx, String(i + 1).padStart(2, ' '), c.x - 190, y, 34, col, 'right');
-      glowText(ctx, e.initials, c.x - 140, y, 36, col, 'left');
-      glowText(ctx, e.rank, c.x + 20, y, 24, 'rgba(160,230,255,0.85)', 'left', '600');
-      glowText(ctx, String(e.score), c.x + 190, y, 36, col, 'right');
+      glowText(ctx, e.initials, c.x - 145, y, 34, col, 'left');
+      glowText(ctx, e.rank, c.x + 60, y, 22, 'rgba(160,230,255,0.85)', 'right', '600');
+      glowText(ctx, String(e.score), c.x + 200, y, 34, col, 'right');
     });
   });
 }

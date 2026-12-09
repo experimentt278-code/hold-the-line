@@ -1,0 +1,29 @@
+# Verify this submission in about three minutes
+
+Everything below runs offline after `npm ci`. Each line names a claim and the command or file that settles it, so a judge does not have to take any of it on trust.
+
+| Claim | How to check it |
+| --- | --- |
+| It builds, types are strict, no runtime dependencies | `npm ci && npm run build` (`tsc --noEmit` runs first). `package.json` has no `dependencies`. |
+| The test suite passes | `npm test` prints 70 passing tests in 10 files. |
+| The simulation is deterministic | `npm test -- src/sim/extra.test.ts` replays the same seed twice and compares scores. No `Math.random` anywhere in `src/sim`: `grep -rn "Math.random" src/sim` returns nothing. |
+| A full run stays under three minutes | `npm test -- src/sim/balance.test.ts` and `src/sim/stages.test.ts` assert the plan length and the session ceiling. |
+| A visitor run is one stage and about 25 seconds | `npm test -- src/sim/visitor.test.ts`: it plays a visitor run out, asserts three waves, one grade, and a run under 40 seconds, and asserts the waves are the same prefix the full run uses on that seed. |
+| Balance is measured, not guessed | `npm run export:golden` writes 280 bot runs to `docs/balance-golden.json`; `tools/balancelab/BalanceLab.kt` re-reads that file in Kotlin and re-asserts 14 invariants with its own JSON reader (`kotlinc tools/balancelab/BalanceLab.kt -include-runtime -d lab.jar && java -jar lab.jar docs/balance-golden.json`). |
+| No network, no accounts, no data collected | `grep -rn "fetch(\|XMLHttpRequest\|WebSocket" src` returns nothing; the only storage is `localStorage` for the local leaderboard. |
+| The booth behaviour works | Open the deployed page with `?kiosk=1` (fullscreen, hidden cursor, auto-restart 30 s after results) and `?view=leaderboard` on a second screen. |
+| The demo video is one continuous run | The video is recorded from `?demo=1&seed=...`, which plays the bot through the real HUD on a deterministic seed. Same seed, same run: `?seed=63`. |
+
+## What is in the box
+
+- `src/sim/`: the pure simulation (plan, waves, scoring, missions, upgrades, bot). No DOM, no timers, no network.
+- `src/app/`: rendering, audio, leaderboard storage. `src/main.ts`: input, screens, booth modes.
+- `docs/TOOLING.md`: which JetBrains tools were used and what each one actually did, including what was rejected.
+- `docs/METHODOLOGY.md`: how balance and session length are measured rather than guessed.
+- `AI_SHOWCASE.md`: the workflow story, including the two corrections that went back into Junie's work.
+
+## Honest limits
+
+- No JetBrains IDE was used to build this: it was written headless. The JetBrains tools used are Junie CLI and Kotlin.
+- The Kotlin balance lab is not wired into CI: the repository token used for publishing has no workflow scope, so a workflow file cannot be pushed. It is a local command, and the last run is recorded in `docs/TOOLING.md`.
+- The leaderboard is per-browser by design (a booth has one machine). There is no server, so there is no global ranking.

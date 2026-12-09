@@ -8,6 +8,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3 (Event 
 
 - Solo: tap or press any key on the attract screen.
 - Two players on one screen: press **V** on the attract screen (P1 A/D, P2 arrows).
+- Visitor run: press **Q** on the attract screen (or open `?mode=visitor`) for one stage, about twenty five seconds. A passer-by gets a whole game; visitor scores keep their own board so they never mix with full runs.
 - Controls: **A / D** or **arrow keys** (hold to slide), tap a lane on touch screens, or a gamepad stick or d-pad. **SPACE** strikes or parries. **P** or **Esc** pauses, **M** mutes.
 - Between stages: **1 / 2 / 3** buys an upgrade, **Enter** skips. The screen moves on by itself after 6.5 seconds.
 - Press **S** on the results screen to save a score card image.
@@ -62,14 +63,15 @@ Correct hold +100, early read +50, clutch rotation +40, parry +120, strike break
 ## Booth setup
 - `?kiosk=1`: fullscreen on first tap, hidden cursor, no scrollbars, auto-restart 30 s after results.
 - Attract mode loops a bot demo, including the loadout screen, and returns after idle.
-- `?view=leaderboard`: a big second-screen leaderboard that syncs over BroadcastChannel, no server, no Wi-Fi.
+- `?view=leaderboard`: a big second-screen leaderboard that syncs over BroadcastChannel, no server, no Wi-Fi. Two columns: full runs and visitor runs.
+- `?mode=visitor`: start on a one-stage visitor run instead of the full six.
 - `?seed=123` reproduces a run exactly; `?daily=1` uses the date as the seed.
 
 ## Development
 
 ```
 npm ci
-npm test        # vitest: 63 tests across sim, v3 mechanics, missions, upgrades, stages, balance, leaderboard
+npm test        # vitest: 70 tests across sim, v3 mechanics, visitor runs, missions, upgrades, stages, balance, leaderboard
 npm run build   # tsc --noEmit && vite build
 npx vite preview
 ```

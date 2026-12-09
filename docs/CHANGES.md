@@ -1,3 +1,13 @@
+# v3.10: visitor run, booth-best line, two-column board
+
+- `GameOptions.stageCount`: a run can play a prefix of the plan, so a visitor run is stage 1 only (three waves, about 25 s) and a full run is unchanged. The visitor waves are the same prefix the seed already produces, so the same seed still replays identically.
+- **Q** on the attract screen, or `?mode=visitor`, starts a visitor run. Visitor scores file to their own leaderboard key, so a twenty five second run never mixes with a two and a half minute run.
+- Results screen now shows the booth best and how far the next rank is (`nextRankFor`). This is the one-more-run hook: a player can see exactly what beating the machine takes.
+- `?view=leaderboard` shows two columns, full runs and visitor runs.
+- `rankFor` and `nextRankFor` read one ladder table, so the rank and the next-rank line cannot drift apart.
+- New `docs/BOOTH.md` (the run sheet for whoever works the stand) and `docs/EVIDENCE.md` (how to check every claim in about three minutes).
+- 70 tests in 10 files, 7 of them new: visitor run shape, prefix equality with the full run, run length under 40 s, stage-count clamping, rank ladder consistency, and the separate visitor board. `tsc --noEmit` clean, `vite build` clean.
+
 ## v3.9 - the attract screen teaches the tells
 
 - The attract screen now names the three tells a first-time player will meet in wave one: smoke is the

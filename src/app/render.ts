@@ -578,7 +578,8 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
     if (game.stageIndex === 0 && game.index === 0) {
       glowText(ctx, 'SMOKE = real lane   ·   PIPS = how heavy   ·   RIPPLES = noise', W / 2, H / 2 + 80, 24, COLORS.yellow, 'center', '700');
     }
-    glowText(ctx, n > 0 ? String(n) : 'GO', W / 2, H / 2 + 160, 84, COLORS.cyan);
+    // The number gets the gap between the legend and the player's lane, clear of the Core label.
+    glowText(ctx, n > 0 ? String(n) : 'GO', W / 2, H / 2 + 120, 72, COLORS.cyan);
   }
 }
 

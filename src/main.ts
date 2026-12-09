@@ -454,7 +454,7 @@ function drawResults(): void {
   glowText(ctx, rank.blurb, W / 2, 160, 28, COLORS.white, 'center', '600');
   glowText(ctx, String(p.score), W / 2, 236, 88, COLORS.white);
   glowText(ctx, `Stage ${p.stage + 1}/${game.stageCount}   Accuracy ${acc}%   Reads ${p.reads}   Parries ${p.parries}   Strikes ${p.strikes}`, W / 2, 296, 24, 'rgba(160,230,255,0.95)', 'center', '600');
-  if (p.grades.length) glowText(ctx, `GRADES  ${p.grades.join(' ')}${p.bossHits >= 3 ? '   ·   BOSS BROKEN' : ''}`, W / 2, 326, 22, COLORS.yellow, 'center', '800');
+  if (p.grades.length) glowText(ctx, `GRADES  ${p.grades.join(' ')}`, W / 2, 326, 22, COLORS.yellow, 'center', '800');
   const upgradesTaken = p.upgrades;
   const kit = [
     upgradesTaken.extraHit ? `CORE +${upgradesTaken.extraHit}` : '',
@@ -504,7 +504,7 @@ function drawResults(): void {
   }
   // The boss fight, told back: which one the run rolled, how far it got, and the phase that stopped
   // it. Only for a run that reached the last stage, so an early death stays quiet.
-  const story = bossStory(game.plan.boss, p.bossHits, p.stage, game.stageCount - 1);
+  const story = quickRun ? null : bossStory(game.plan.boss, p.bossHits, p.stage, game.stageCount - 1);
   if (story) {
     glowText(ctx, story.title, W - 30, 400, 20, story.broken ? COLORS.red : COLORS.orange, 'right', '800');
     glowText(ctx, story.count, W - 30, 430, 24, COLORS.white, 'right', '800');

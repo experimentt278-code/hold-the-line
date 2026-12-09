@@ -211,7 +211,7 @@ function finishRun(): void {
   saved = false;
   // A demo run is the bot's run, so it is filed under the bot's own initials: the scorecard shows a
   // working leaderboard without inventing a human player.
-  if (DEMO && !versus && qualifies(board, game.players[0].score)) { initials = 'BOT'; saveScore(); }
+  if (DEMO && !versus && qualifies(activeBoard(), game.players[0].score)) { initials = 'BOT'; saveScore(); }
   if (!versus && ghostScore !== null && game.players[0].score > ghostScore) {
     beatCoach = true;
     confetti(fx);

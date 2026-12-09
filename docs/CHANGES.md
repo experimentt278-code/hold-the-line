@@ -1,6 +1,6 @@
 # v3.13.1: the first screen was a collision, fixed
 
-- The countdown number was drawn on top of the stage title, so "STAGE 1 FIRST BLOOD" was unreadable at the moment a player first looks at the screen. The number now sits on its own line under the stage plate.
+- The countdown number was drawn on top of the stage title, so "STAGE 1 FIRST BLOOD" was unreadable at the moment a player first looks at the screen. The plate is now four stacked lines, each with its own space: stage title, one guidance line, the tells legend on the first wave of a run, then the countdown number. Checked at desktop size and at a 390 px wide phone embed.
 - Two guidance texts shared the same spot: the stage tagline in the banner and the countdown line under it. The banner plate now carries the stage name alone, and the countdown carries one guidance line. Stage taglines still appear on the between-stage screen, where they are read just before the stage they describe.
 - The tells legend stays, on its own line under the guidance line.
 

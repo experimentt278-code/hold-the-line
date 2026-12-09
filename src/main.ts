@@ -421,10 +421,10 @@ function drawAttract(): void {
   if (board.length) drawMiniBoard(W - 44, 436, 3, 'right');
 }
 
-function drawMiniBoard(x: number, y: number, n: number, align: CanvasTextAlign = 'left'): void {
-  if (!board.length) return;
+function drawMiniBoard(x: number, y: number, n: number, align: CanvasTextAlign = 'left', list: Entry[] = board): void {
+  if (!list.length) return;
   glowText(ctx, 'TOP SCORES', x, y, 22, COLORS.yellow, align);
-  board.slice(0, n).forEach((e, i) => glowText(ctx, `${i + 1}. ${e.initials}  ${e.score}`, x, y + 34 + i * 30, 22, COLORS.white, align, '600'));
+  list.slice(0, n).forEach((e, i) => glowText(ctx, `${i + 1}. ${e.initials}  ${e.score}`, x, y + 34 + i * 30, 22, COLORS.white, align, '600'));
 }
 
 /** Booth best on the board this run files to. */
@@ -483,7 +483,7 @@ function drawResults(): void {
     ctx.globalAlpha = 1;
     glowText(ctx, 'S saves a score card image', W / 2, 616, 20, 'rgba(160,230,255,0.7)', 'center', '600');
   }
-  drawMiniBoard(40, 40, 10);
+  drawMiniBoard(40, 40, 10, 'left', activeBoard());
   const beatenBy = hintSummary(missCounts);
   if (beatenBy) {
     glowText(ctx, beatenBy, 40, 650, 20, COLORS.orange, 'left', '700');

@@ -1,6 +1,6 @@
 # v3.12: the coaching line reaches the loadout screen and the results screen
 
-- The tally of what beat you now shows on the between-stage loadout screen, top right, where a player is already stopped and choosing an upgrade: `BEATEN BY  SMOKE x2`. That pause is the one moment mid-run where the lesson can change the next stage.
+- The tally of what beat you now shows on the between-stage loadout screen, bottom left, where a player is already stopped and choosing an upgrade: `BEATEN BY  SMOKE x2`. That pause is the one moment mid-run where the lesson can change the next stage. First placement was top right and it ran into the stage headline, so it moved after looking at it on the live build.
 - The results screen gained the tip for the top cause under the tally: `TIP: FOLLOW THE VIOLET CHEVRONS`, `TIP: TWO SMOKES: COUNT THE PIPS`, and so on. Same words every run, so a booth player reads the rule once and applies it on the second run.
 - `hintTip` in `src/sim/hints.ts` picks the tip for the tell that beat the run most often, with a test for the empty case (a clean run shows no line at all).
 - 79 tests in 11 files.

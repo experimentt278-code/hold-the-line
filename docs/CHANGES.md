@@ -1,3 +1,11 @@
+# v3.15: the title screen rebuilt for the two-metre test
+
+- The attract screen was nine lines of text at eight sizes, and the two loudest were the game's name and the instruction, which left a passer-by nothing to land on. It is now three tiers: the name, then one row of three verbs (READ / MOVE / STRIKE) with a short line each, then one plate that says `PRESS ANY KEY OR TAP` and is the only thing on the screen shaped like a button.
+- Cut from the screen: the all-caps `EARN COINS · BUY UPGRADES · PARRY THE ARMOUR · STRIKE BEFORE IT LANDS` line and the `SMOKE / PIPS / RIPPLES` legend. Both still exist where they are needed: the tell legend on the first countdown of a run, the upgrade loop on the loadout screen.
+- The live game behind the title no longer draws its teaching captions through the overlay. They were landing on the tagline (`RIPPLES = noise, not the truth` straight across it), so the ambience layer is now the lanes and the tokens only.
+- The score board moved out of the title's way: it was drawn at the top right, where a run of real scores ran into the last word of the name. It is now the top three, lower right, next to the call to action, so the target and the button are one glance. A browser with no scores shows nothing rather than an invented target.
+- Verified on the deployed page at 1280x720 and shrunk to 34% as a stand-in for distance: the name, the three verbs and the plate all still read; only the two-player line does not, which is what it is for.
+
 # v3.14: a lost wave replays the tell that was true
 
 - Losing a wave now draws the true tell again, in its own lane, for two seconds, dimmed: the smoke puff and its dashed ring, the three pips on a split, chevrons on a sidestep, the flash on a rush, the plate ring on a boss, labelled "THE TELL WAS HERE". The answer line names it, the replay shows it. A player who never noticed the puff now sees where it was, in the lane it was in.

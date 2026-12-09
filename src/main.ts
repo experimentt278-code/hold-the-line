@@ -4,6 +4,7 @@ import { hashSeed } from './sim/rng';
 import { STAGES } from './sim/plan';
 import { MODIFIER_TEXT } from './sim/types';
 import { countHint, hintSummary, hintTip, missHint, type HintCounts } from './sim/hints';
+import { bossStory } from './sim/bossstory';
 import { priceOf, upgradeLevel } from './sim/upgrades';
 import type { Lane } from './sim/types';
 import { Sound } from './app/audio';
@@ -500,6 +501,14 @@ function drawResults(): void {
     glowText(ctx, `${nextR.title}  +${nextR.need}`, W - 30, 334, 26, COLORS.white, 'right', '700');
   } else {
     glowText(ctx, 'TOP RANK', W - 30, 310, 26, COLORS.violet, 'right', '800');
+  }
+  // The boss fight, told back: which one the run rolled, how far it got, and the phase that stopped
+  // it. Only for a run that reached the last stage, so an early death stays quiet.
+  const story = bossStory(game.plan.boss, p.bossHits, p.stage, game.stageCount - 1);
+  if (story) {
+    glowText(ctx, story.title, W - 30, 400, 20, story.broken ? COLORS.red : COLORS.orange, 'right', '800');
+    glowText(ctx, story.count, W - 30, 430, 24, COLORS.white, 'right', '800');
+    if (story.detail) glowText(ctx, story.detail, W - 30, 456, 16, 'rgba(255,138,42,0.85)', 'right', '600');
   }
   glowText(ctx, `seed ${seedUsed}`, W - 20, H - 14, 16, 'rgba(160,230,255,0.4)', 'right', '600');
   drawParticlesOnly();

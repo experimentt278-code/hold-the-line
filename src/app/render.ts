@@ -52,7 +52,10 @@ const captionQueue: { text: string; x: number; y: number; color: string; prio: n
 let activeCaption: { text: string; x: number; y: number; color: string; born: number; prio: number } | null = null;
 
 /** Name a tell the first time it appears, and hold the line on screen for a few seconds. */
+let captionsQuiet = false;
+
 function tellCaption(ctx: CanvasRenderingContext2D, key: string, text: string, x: number, y: number, color: string, now: number, prio = 2): void {
+  if (captionsQuiet) return;
   if (!seenTells.has(key)) {
     seenTells.add(key);
     captionQueue.push({ text, x, y, color, prio });
@@ -597,6 +600,8 @@ export interface HudOpts {
   banner?: { title: string; sub: string; age: number };
   hideHud?: boolean;
   hideCountdown?: boolean;
+  /** Attract screen: the live game behind the title is ambience, so its teaching captions stay off. */
+  hideCaptions?: boolean;
   focus?: number;
   maxFocus?: number;
   modifier?: string;
@@ -612,6 +617,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
   } else if (game.stageIndex !== 0 || game.index !== 0) {
     captionRunKey = '';
   }
+  captionsQuiet = !!opts.hideCaptions;
   ctx.save();
   if (fx.shake > 0) ctx.translate(Math.sin(time * 90) * fx.shake * 14, Math.cos(time * 77) * fx.shake * 10);
   drawBackground(ctx, time);
@@ -631,6 +637,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
   ctx.restore();
   if (!opts.hideHud) drawHud(ctx, game, opts);
   if (opts.banner && opts.banner.age < 2.6) drawStageBanner(ctx, opts.banner.title, opts.banner.sub, opts.banner.age);
+  captionsQuiet = false;
   if (game.phase === 'countdown' && !opts.hideCountdown) {
     const n = Math.ceil(COUNTDOWN - game.t);
     // One guidance line inside the stage plate, and the number on its own line below it, so the

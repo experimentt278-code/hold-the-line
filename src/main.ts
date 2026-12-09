@@ -98,8 +98,6 @@ let ghost: Game | null = null;
 let ghostBot: Bot | null = null;
 let ghostScore: number | null = null;
 let attractBot: Bot | null = null;
-/** Coach score for the attract seed, so a fresh browser still has a target to chase. */
-let attractCoach = 0;
 let fx: Fx = newFx();
 let time = 0;
 let idle = 0;
@@ -218,7 +216,6 @@ function startAttract(): void {
   const seed = pickSeed();
   game = makeGame(seed, 1, true);
   attractBot = new Bot(game, 0, 0.85, seed);
-  attractCoach = simulateBotRun(seed, COACH_SKILL).score;
   if (DEMO_STAGE > 0) {
     let guard = 0;
     while (game.stageIndex < DEMO_STAGE && game.phase !== 'over' && guard++ < 60 * 300) {
@@ -387,25 +384,25 @@ function readInput(): void {
 
 // ---------- screens ----------
 function drawAttract(): void {
-  drawGame(ctx, game, null, fx, time, { versus: false, ghostScore: null, hideHud: true, hideCountdown: true });
-  ctx.fillStyle = 'rgba(4,8,20,0.84)';
+  drawGame(ctx, game, null, fx, time, { versus: false, ghostScore: null, hideHud: true, hideCountdown: true, hideCaptions: true });
+  ctx.fillStyle = 'rgba(4,8,20,0.87)';
   ctx.fillRect(0, 0, W, H);
   // The two-metre test: a passer-by has to get the name and the action from three metres of
   // carpet. Everything else on this screen is deliberately quieter than those two.
   glowText(ctx, 'HOLD THE LINE', W / 2, 152, 112, COLORS.cyan);
-  glowText(ctx, 'Read the tells. Hold the lane.', W / 2, 218, 30, 'rgba(234,246,255,0.72)', 'center', '600');
+  glowText(ctx, 'Read the tells. Hold the lane.', W / 2, 214, 30, 'rgba(234,246,255,0.72)', 'center', '600');
   const items: [string, string][] = [['READ', 'smoke shows the lane'], ['MOVE', 'A D, arrows or tap'], ['STRIKE', 'SPACE breaks a push']];
   items.forEach(([a, b], i) => {
     const x = LANE_X[i];
     ctx.fillStyle = COLORS.cyan;
-    laneShape(ctx, i, x, 322, 28);
+    laneShape(ctx, i, x, 312, 28);
     ctx.fill();
-    glowText(ctx, a, x, 382, 44, COLORS.white);
-    glowText(ctx, b, x, 418, 21, 'rgba(160,230,255,0.62)', 'center', '600');
+    glowText(ctx, a, x, 372, 44, COLORS.white);
+    glowText(ctx, b, x, 408, 21, 'rgba(160,230,255,0.62)', 'center', '600');
   });
   // One action, on its own plate: the only thing on the screen shaped like a button.
   const pulse = 0.9 + 0.1 * Math.sin(time * 4);
-  const pw = 560, ph = 78, px = W / 2 - pw / 2, py = 486;
+  const pw = 560, ph = 78, px = W / 2 - pw / 2, py = 462;
   ctx.globalAlpha = pulse;
   ctx.fillStyle = 'rgba(55,230,255,0.10)';
   ctx.strokeStyle = COLORS.cyan;
@@ -416,14 +413,10 @@ function drawAttract(): void {
   ctx.stroke();
   glowText(ctx, 'PRESS ANY KEY OR TAP', W / 2, py + 52, 42, COLORS.white);
   ctx.globalAlpha = 1;
-  glowText(ctx, '6 stages, a boss, about two and a half minutes', W / 2, 604, 22, 'rgba(160,230,255,0.55)', 'center', '600');
-  glowText(ctx, 'V two players   ·   Q one-stage visitor run', W / 2, 644, 18, 'rgba(160,230,255,0.38)', 'center', '600');
+  glowText(ctx, '6 stages, a boss, about two and a half minutes', W / 2, 580, 22, 'rgba(160,230,255,0.55)', 'center', '600');
+  glowText(ctx, 'V two players   ·   Q one-stage visitor run', W / 2, 616, 18, 'rgba(160,230,255,0.38)', 'center', '600');
+  // A fresh browser has no scores yet; the screen stays clean rather than inventing a target.
   if (board.length) drawMiniBoard(W - 250, 40, 5);
-  else if (attractCoach > 0) {
-    glowText(ctx, 'COACH', W - 60, 48, 20, COLORS.yellow, 'right', '700');
-    glowText(ctx, String(attractCoach), W - 60, 92, 40, COLORS.white, 'right');
-    glowText(ctx, 'the bot to beat', W - 60, 120, 17, 'rgba(160,230,255,0.5)', 'right', '600');
-  }
 }
 
 function drawMiniBoard(x: number, y: number, n: number): void {

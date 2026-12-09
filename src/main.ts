@@ -54,6 +54,7 @@ function fit(): void {
   const s = Math.min(availW / W, availH / H);
   canvas.style.width = `${Math.floor(W * s)}px`;
   canvas.style.height = `${Math.floor(H * s)}px`;
+  updateOrientation();
 }
 window.addEventListener('resize', fit);
 

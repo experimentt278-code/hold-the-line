@@ -18,6 +18,8 @@ describe('the first wave of a run', () => {
       expect(w.smokeAt).toBe(FIRST_WAVE_SMOKE);
       // the pips agree with the smoke on this wave, so the first lesson is not a contradiction
       expect(w.buy[w.realLane]).toBe(3);
+      // and it never lands in MID, because a first-timer starts in MID and would win by standing still
+      expect(w.realLane).not.toBe(1);
     }
   });
 

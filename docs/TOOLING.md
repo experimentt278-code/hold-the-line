@@ -28,7 +28,7 @@ One more thing, because a write-up that only lists wins is worth less: the two J
 - Every visual claim in the docs was checked by screenshotting the running build and reading the image, not by trusting the code.
 
 ## Two implementations, one truth
-`npm run export:golden` writes 280 bot runs (7 skill levels x 40 seeds) to `docs/balance-golden.json`. The Kotlin lab in `tools/balancelab` parses that file with its own JSON reader and re-checks the invariants the TypeScript engine claims: hit and stage ceilings, boss phases only in the last stage, one grade per cleared stage, read/correct/wave ordering, median score rising with skill, and identical replays of the same seed. It prints a PASS/FAIL line per invariant and exits non-zero on drift. Last run: 14/14 pass, exit 0.
+`npm run export:golden` writes 280 bot runs (7 skill levels x 40 seeds) to `docs/balance-golden.json`. The Kotlin lab in `tools/balancelab` parses that file with its own JSON reader and re-checks the invariants the TypeScript engine claims: hit and stage ceilings, boss phases only in the last stage, one grade per cleared stage, read/correct/wave ordering, median score rising with skill, and identical replays of the same seed. It prints a PASS/FAIL line per invariant and exits non-zero on drift. Last run: 14/14 pass, exit 0, against the golden regenerated for v3.17.
 
 That lab already earned its place: its first run failed on an invariant I had written wrong (`correct <= reads`), which forced a check of what `reads` actually counts. It counts only early reads inside the grace window, so the true ordering is `reads <= correct <= waves`, and the engine was right. The failure was in the test, and it is now stated correctly in both files.
 

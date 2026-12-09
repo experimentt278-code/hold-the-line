@@ -45,7 +45,7 @@ Its first run failed, and the failure was useful: I had written the invariant as
 `reads` counts only early reads inside the grace window, so the true order is `reads <= correct <=
 waves`. The engine was right and the test was wrong. The check is now stated correctly in both the
 Kotlin lab and the docs. Its recorded run was 14/14 pass, exit 0; the golden file was regenerated after
-that (`e958c5c`), and the current medians are 5,033 to 21,362 across seven bot skill levels. Re-running the
+that (`e958c5c`), and the current medians are 5,033 to 21,455 across seven bot skill levels. Re-running the
 lab against the new golden needs `kotlinc`, which the machine that writes this does not have.
 
 This is verification evidence, not a claim about which JetBrains tool wrote what.

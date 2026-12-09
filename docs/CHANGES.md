@@ -1,3 +1,9 @@
+# v3.17: the first wave makes you move
+
+- A first-timer starts in MID, and 104 of 300 seeds opened with the first wave landing in MID: they won the first wave by standing still and learned nothing about the only verb the game has. The first wave now never lands in MID, so the first win is earned by moving.
+- The fix is one line in the first-wave override in `buildPlan`, and it is deterministic per seed. `src/sim/onboarding.test.ts` asserts it across 120 seeds alongside the rest of the first-wave promises.
+- It is a bigger change than it looks: the first wave's truth feeds the next wave's lane choice, so the 35% of seeds that used to open in MID get a different plan after that. The balance golden was regenerated and the Kotlin lab re-run against it: 14/14 invariants pass, medians 5,033 at skill 0 to 21,455 at skill 1, still monotonic.
+
 # v3.16.4: the board only holds human scores
 
 - A demo run used to file its own score under `BOT`, so a recorded run left a board that read like five invented players at the same number. A judge looking at that has good reason to doubt every other number on the page. Demo runs now never touch the leaderboard: `saveScore` is not called from `finishRun` for them at all.

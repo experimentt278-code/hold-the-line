@@ -103,45 +103,45 @@
   {
    "skill": 0,
    "seed": 155,
-   "score": 9807,
-   "hits": 4,
-   "stage": 5,
+   "score": 2373,
+   "hits": 3,
+   "stage": 3,
    "grades": [
     "S",
-    "S",
     "B",
-    "B",
-    "S"
+    "B"
    ],
-   "bossHits": 1,
-   "waves": 18,
-   "correct": 14,
-   "reads": 2,
-   "coins": 40,
-   "parries": 1,
-   "strikes": 8,
+   "bossHits": 0,
+   "waves": 10,
+   "correct": 7,
+   "reads": 0,
+   "coins": 14,
+   "parries": 0,
+   "strikes": 3,
    "alive": false
   },
   {
    "skill": 0,
    "seed": 186,
-   "score": 3091,
-   "hits": 4,
-   "stage": 4,
+   "score": 14085,
+   "hits": 2,
+   "stage": 5,
    "grades": [
     "S",
-    "B",
-    "B",
-    "B"
+    "S",
+    "S",
+    "S",
+    "S",
+    "C"
    ],
-   "bossHits": 0,
-   "waves": 13,
-   "correct": 9,
-   "reads": 1,
-   "coins": 16,
+   "bossHits": 1,
+   "waves": 18,
+   "correct": 16,
+   "reads": 3,
+   "coins": 60,
    "parries": 1,
-   "strikes": 4,
-   "alive": false
+   "strikes": 6,
+   "alive": true
   },
   {
    "skill": 0,
@@ -189,20 +189,23 @@
   {
    "skill": 0,
    "seed": 279,
-   "score": 1653,
+   "score": 14877,
    "hits": 3,
-   "stage": 2,
+   "stage": 5,
    "grades": [
-    "B",
-    "S"
+    "S",
+    "S",
+    "S",
+    "S",
+    "B"
    ],
-   "bossHits": 0,
-   "waves": 9,
-   "correct": 6,
-   "reads": 0,
-   "coins": 13,
+   "bossHits": 1,
+   "waves": 18,
+   "correct": 15,
+   "reads": 2,
+   "coins": 49,
    "parries": 0,
-   "strikes": 3,
+   "strikes": 7,
    "alive": false
   },
   {
@@ -374,41 +377,41 @@
   {
    "skill": 0,
    "seed": 558,
-   "score": 6757,
+   "score": 8777,
    "hits": 3,
-   "stage": 3,
+   "stage": 4,
    "grades": [
     "S",
     "S",
-    "B"
+    "B",
+    "S"
    ],
    "bossHits": 0,
-   "waves": 12,
-   "correct": 9,
-   "reads": 2,
-   "coins": 29,
-   "parries": 0,
-   "strikes": 5,
+   "waves": 14,
+   "correct": 11,
+   "reads": 3,
+   "coins": 34,
+   "parries": 1,
+   "strikes": 4,
    "alive": false
   },
   {
    "skill": 0,
    "seed": 589,
-   "score": 2869,
+   "score": 1058,
    "hits": 4,
-   "stage": 3,
+   "stage": 2,
    "grades": [
-    "S",
     "B",
     "C"
    ],
    "bossHits": 0,
-   "waves": 12,
-   "correct": 8,
-   "reads": 2,
-   "coins": 13,
+   "waves": 9,
+   "correct": 5,
+   "reads": 0,
+   "coins": 7,
    "parries": 0,
-   "strikes": 4,
+   "strikes": 3,
    "alive": false
   },
   {
@@ -437,25 +440,23 @@
   {
    "skill": 0,
    "seed": 651,
-   "score": 18925,
-   "hits": 2,
-   "stage": 5,
+   "score": 7901,
+   "hits": 3,
+   "stage": 4,
    "grades": [
     "S",
     "S",
     "S",
-    "S",
-    "B",
     "B"
    ],
-   "bossHits": 2,
-   "waves": 18,
-   "correct": 16,
+   "bossHits": 0,
+   "waves": 14,
+   "correct": 11,
    "reads": 2,
-   "coins": 59,
+   "coins": 37,
    "parries": 1,
-   "strikes": 7,
-   "alive": true
+   "strikes": 5,
+   "alive": false
   },
   {
    "skill": 0,
@@ -483,46 +484,47 @@
   {
    "skill": 0,
    "seed": 713,
-   "score": 9306,
-   "hits": 4,
-   "stage": 5,
-   "grades": [
-    "S",
-    "B",
-    "S",
-    "B",
-    "B"
-   ],
-   "bossHits": 1,
-   "waves": 17,
-   "correct": 13,
-   "reads": 4,
-   "coins": 28,
-   "parries": 3,
-   "strikes": 4,
-   "alive": false
-  },
-  {
-   "skill": 0,
-   "seed": 744,
-   "score": 11862,
+   "score": 13727,
    "hits": 3,
    "stage": 5,
    "grades": [
+    "S",
     "A",
+    "S",
     "B",
-    "S",
-    "S",
     "B",
     "B"
    ],
    "bossHits": 2,
    "waves": 18,
    "correct": 15,
-   "reads": 2,
-   "coins": 44,
+   "reads": 3,
+   "coins": 33,
    "parries": 2,
    "strikes": 4,
+   "alive": true
+  },
+  {
+   "skill": 0,
+   "seed": 744,
+   "score": 14797,
+   "hits": 3,
+   "stage": 5,
+   "grades": [
+    "S",
+    "S",
+    "B",
+    "C",
+    "S",
+    "S"
+   ],
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 15,
+   "reads": 4,
+   "coins": 59,
+   "parries": 1,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -572,22 +574,23 @@
   {
    "skill": 0,
    "seed": 837,
-   "score": 5406,
+   "score": 10873,
    "hits": 4,
-   "stage": 4,
+   "stage": 5,
    "grades": [
     "S",
     "S",
     "B",
-    "B"
+    "S",
+    "C"
    ],
-   "bossHits": 0,
-   "waves": 14,
-   "correct": 10,
-   "reads": 0,
-   "coins": 23,
-   "parries": 0,
-   "strikes": 4,
+   "bossHits": 1,
+   "waves": 17,
+   "correct": 13,
+   "reads": 4,
+   "coins": 35,
+   "parries": 2,
+   "strikes": 5,
    "alive": false
   },
   {
@@ -615,22 +618,20 @@
   {
    "skill": 0,
    "seed": 899,
-   "score": 3019,
+   "score": 1288,
    "hits": 4,
-   "stage": 4,
+   "stage": 2,
    "grades": [
     "S",
-    "B",
-    "B",
-    "B"
+    "C"
    ],
    "bossHits": 0,
-   "waves": 13,
-   "correct": 9,
-   "reads": 1,
-   "coins": 16,
+   "waves": 9,
+   "correct": 5,
+   "reads": 0,
+   "coins": 5,
    "parries": 0,
-   "strikes": 4,
+   "strikes": 3,
    "alive": false
   },
   {
@@ -700,21 +701,20 @@
   {
    "skill": 0,
    "seed": 1023,
-   "score": 5909,
+   "score": 3548,
    "hits": 3,
-   "stage": 4,
+   "stage": 3,
    "grades": [
     "B",
-    "S",
     "B",
     "S"
    ],
    "bossHits": 0,
-   "waves": 13,
-   "correct": 10,
+   "waves": 12,
+   "correct": 9,
    "reads": 0,
-   "coins": 31,
-   "parries": 2,
+   "coins": 21,
+   "parries": 0,
    "strikes": 4,
    "alive": false
   },
@@ -742,22 +742,21 @@
   {
    "skill": 0,
    "seed": 1085,
-   "score": 4479,
+   "score": 3094,
    "hits": 3,
-   "stage": 4,
+   "stage": 3,
    "grades": [
     "A",
     "B",
-    "S",
     "B"
    ],
    "bossHits": 0,
-   "waves": 13,
-   "correct": 10,
-   "reads": 2,
-   "coins": 24,
+   "waves": 12,
+   "correct": 9,
+   "reads": 0,
+   "coins": 21,
    "parries": 0,
-   "strikes": 4,
+   "strikes": 3,
    "alive": false
   },
   {
@@ -958,33 +957,37 @@
   {
    "skill": 0.2,
    "seed": 155,
-   "score": 1615,
-   "hits": 3,
-   "stage": 2,
+   "score": 16875,
+   "hits": 2,
+   "stage": 5,
    "grades": [
+    "S",
     "B",
-    "B"
+    "S",
+    "S",
+    "B",
+    "S"
    ],
-   "bossHits": 0,
-   "waves": 9,
-   "correct": 6,
-   "reads": 2,
-   "coins": 8,
-   "parries": 0,
-   "strikes": 3,
-   "alive": false
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 16,
+   "reads": 3,
+   "coins": 55,
+   "parries": 2,
+   "strikes": 8,
+   "alive": true
   },
   {
    "skill": 0.2,
    "seed": 186,
-   "score": 7100,
+   "score": 7612,
    "hits": 4,
    "stage": 5,
    "grades": [
     "S",
+    "B",
+    "B",
     "S",
-    "B",
-    "B",
     "B",
     "B"
    ],
@@ -992,9 +995,9 @@
    "waves": 18,
    "correct": 14,
    "reads": 2,
-   "coins": 29,
-   "parries": 2,
-   "strikes": 5,
+   "coins": 34,
+   "parries": 1,
+   "strikes": 6,
    "alive": true
   },
   {
@@ -1044,25 +1047,24 @@
   {
    "skill": 0.2,
    "seed": 279,
-   "score": 22509,
-   "hits": 1,
+   "score": 11170,
+   "hits": 3,
    "stage": 5,
    "grades": [
     "S",
     "S",
-    "S",
     "B",
     "S",
-    "S"
+    "B"
    ],
-   "bossHits": 3,
-   "waves": 18,
-   "correct": 17,
-   "reads": 1,
-   "coins": 66,
+   "bossHits": 1,
+   "waves": 17,
+   "correct": 14,
+   "reads": 2,
+   "coins": 35,
    "parries": 2,
    "strikes": 6,
-   "alive": true
+   "alive": false
   },
   {
    "skill": 0.2,
@@ -1245,47 +1247,45 @@
   {
    "skill": 0.2,
    "seed": 558,
-   "score": 10079,
-   "hits": 3,
+   "score": 15870,
+   "hits": 2,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "B",
+    "S",
     "B",
     "S"
    ],
-   "bossHits": 1,
-   "waves": 17,
-   "correct": 14,
-   "reads": 3,
-   "coins": 36,
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 16,
+   "reads": 4,
+   "coins": 59,
    "parries": 1,
-   "strikes": 5,
-   "alive": false
+   "strikes": 7,
+   "alive": true
   },
   {
    "skill": 0.2,
    "seed": 589,
-   "score": 12701,
-   "hits": 3,
-   "stage": 5,
+   "score": 2696,
+   "hits": 4,
+   "stage": 3,
    "grades": [
-    "S",
-    "S",
-    "S",
-    "S",
     "B",
-    "C"
+    "B",
+    "B"
    ],
-   "bossHits": 1,
-   "waves": 18,
-   "correct": 15,
-   "reads": 3,
-   "coins": 44,
-   "parries": 1,
-   "strikes": 7,
-   "alive": true
+   "bossHits": 0,
+   "waves": 12,
+   "correct": 8,
+   "reads": 1,
+   "coins": 8,
+   "parries": 0,
+   "strikes": 4,
+   "alive": false
   },
   {
    "skill": 0.2,
@@ -1313,23 +1313,25 @@
   {
    "skill": 0.2,
    "seed": 651,
-   "score": 7007,
-   "hits": 3,
-   "stage": 4,
+   "score": 16460,
+   "hits": 2,
+   "stage": 5,
    "grades": [
     "S",
-    "C",
     "S",
-    "S"
+    "S",
+    "S",
+    "B",
+    "B"
    ],
-   "bossHits": 0,
-   "waves": 13,
-   "correct": 10,
-   "reads": 2,
-   "coins": 35,
-   "parries": 1,
-   "strikes": 4,
-   "alive": false
+   "bossHits": 2,
+   "waves": 18,
+   "correct": 16,
+   "reads": 3,
+   "coins": 60,
+   "parries": 3,
+   "strikes": 6,
+   "alive": true
   },
   {
    "skill": 0.2,
@@ -1357,46 +1359,48 @@
   {
    "skill": 0.2,
    "seed": 713,
-   "score": 12561,
-   "hits": 4,
+   "score": 17705,
+   "hits": 2,
    "stage": 5,
    "grades": [
     "S",
     "S",
-    "B",
     "S",
+    "S",
+    "B",
     "B"
    ],
-   "bossHits": 1,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 14,
+   "correct": 16,
    "reads": 4,
-   "coins": 31,
-   "parries": 1,
-   "strikes": 5,
-   "alive": false
+   "coins": 48,
+   "parries": 3,
+   "strikes": 6,
+   "alive": true
   },
   {
    "skill": 0.2,
    "seed": 744,
-   "score": 9572,
-   "hits": 4,
+   "score": 18432,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
-    "B",
+    "S",
+    "S",
     "B",
     "S",
     "S"
    ],
-   "bossHits": 1,
+   "bossHits": 3,
    "waves": 18,
-   "correct": 14,
-   "reads": 1,
-   "coins": 45,
-   "parries": 1,
-   "strikes": 7,
-   "alive": false
+   "correct": 17,
+   "reads": 3,
+   "coins": 68,
+   "parries": 2,
+   "strikes": 8,
+   "alive": true
   },
   {
    "skill": 0.2,
@@ -1444,25 +1448,24 @@
   {
    "skill": 0.2,
    "seed": 837,
-   "score": 15942,
-   "hits": 3,
+   "score": 10973,
+   "hits": 4,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
-    "B",
-    "B",
+    "C",
     "B"
    ],
    "bossHits": 2,
    "waves": 18,
-   "correct": 15,
-   "reads": 5,
-   "coins": 45,
-   "parries": 2,
-   "strikes": 7,
-   "alive": true
+   "correct": 14,
+   "reads": 3,
+   "coins": 25,
+   "parries": 1,
+   "strikes": 5,
+   "alive": false
   },
   {
    "skill": 0.2,
@@ -1489,24 +1492,24 @@
   {
    "skill": 0.2,
    "seed": 899,
-   "score": 9059,
+   "score": 10488,
    "hits": 3,
    "stage": 5,
    "grades": [
     "S",
     "S",
-    "B",
     "S",
+    "B",
     "B",
     "B"
    ],
    "bossHits": 2,
    "waves": 18,
    "correct": 15,
-   "reads": 5,
-   "coins": 52,
+   "reads": 3,
+   "coins": 50,
    "parries": 1,
-   "strikes": 6,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -1581,21 +1584,22 @@
   {
    "skill": 0.2,
    "seed": 1023,
-   "score": 5602,
+   "score": 7565,
    "hits": 3,
-   "stage": 3,
+   "stage": 4,
    "grades": [
     "S",
-    "B",
+    "S",
+    "S",
     "B"
    ],
    "bossHits": 0,
-   "waves": 12,
-   "correct": 9,
-   "reads": 1,
-   "coins": 27,
-   "parries": 1,
-   "strikes": 4,
+   "waves": 15,
+   "correct": 12,
+   "reads": 0,
+   "coins": 38,
+   "parries": 0,
+   "strikes": 5,
    "alive": false
   },
   {
@@ -1624,25 +1628,23 @@
   {
    "skill": 0.2,
    "seed": 1085,
-   "score": 18751,
-   "hits": 2,
-   "stage": 5,
+   "score": 5153,
+   "hits": 3,
+   "stage": 4,
    "grades": [
-    "A",
-    "B",
     "S",
     "S",
-    "B",
-    "S"
+    "S",
+    "C"
    ],
-   "bossHits": 3,
-   "waves": 18,
-   "correct": 16,
-   "reads": 5,
-   "coins": 61,
-   "parries": 2,
-   "strikes": 7,
-   "alive": true
+   "bossHits": 0,
+   "waves": 13,
+   "correct": 10,
+   "reads": 0,
+   "coins": 32,
+   "parries": 0,
+   "strikes": 4,
+   "alive": false
   },
   {
    "skill": 0.2,
@@ -1845,44 +1847,47 @@
   {
    "skill": 0.4,
    "seed": 155,
-   "score": 2776,
+   "score": 11310,
    "hits": 3,
-   "stage": 3,
+   "stage": 5,
    "grades": [
     "S",
-    "C",
-    "S"
+    "B",
+    "S",
+    "S",
+    "B",
+    "B"
    ],
-   "bossHits": 0,
-   "waves": 10,
-   "correct": 7,
-   "reads": 2,
-   "coins": 20,
-   "parries": 0,
-   "strikes": 3,
-   "alive": false
+   "bossHits": 2,
+   "waves": 18,
+   "correct": 15,
+   "reads": 3,
+   "coins": 41,
+   "parries": 2,
+   "strikes": 7,
+   "alive": true
   },
   {
    "skill": 0.4,
    "seed": 186,
-   "score": 12319,
-   "hits": 3,
+   "score": 16820,
+   "hits": 2,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
     "S",
-    "B",
+    "S",
     "C"
    ],
    "bossHits": 1,
    "waves": 18,
-   "correct": 15,
+   "correct": 16,
    "reads": 4,
-   "coins": 52,
-   "parries": 2,
-   "strikes": 6,
+   "coins": 64,
+   "parries": 0,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -1934,7 +1939,7 @@
   {
    "skill": 0.4,
    "seed": 279,
-   "score": 15139,
+   "score": 12532,
    "hits": 3,
    "stage": 5,
    "grades": [
@@ -1942,15 +1947,15 @@
     "S",
     "S",
     "B",
-    "S"
+    "B"
    ],
    "bossHits": 1,
-   "waves": 18,
-   "correct": 15,
-   "reads": 2,
-   "coins": 50,
+   "waves": 17,
+   "correct": 14,
+   "reads": 3,
+   "coins": 44,
    "parries": 0,
-   "strikes": 7,
+   "strikes": 8,
    "alive": false
   },
   {
@@ -2136,45 +2141,48 @@
   {
    "skill": 0.4,
    "seed": 558,
-   "score": 6788,
-   "hits": 3,
-   "stage": 4,
+   "score": 21875,
+   "hits": 1,
+   "stage": 5,
    "grades": [
     "S",
     "S",
-    "C",
+    "B",
+    "S",
+    "S",
     "S"
    ],
-   "bossHits": 0,
-   "waves": 15,
-   "correct": 12,
-   "reads": 2,
-   "coins": 32,
-   "parries": 1,
-   "strikes": 5,
-   "alive": false
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 17,
+   "reads": 5,
+   "coins": 69,
+   "parries": 2,
+   "strikes": 6,
+   "alive": true
   },
   {
    "skill": 0.4,
    "seed": 589,
-   "score": 8872,
-   "hits": 5,
+   "score": 10316,
+   "hits": 3,
    "stage": 5,
    "grades": [
     "S",
-    "B",
-    "C",
     "S",
-    "S"
+    "B",
+    "S",
+    "B",
+    "B"
    ],
-   "bossHits": 1,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 13,
-   "reads": 1,
-   "coins": 23,
-   "parries": 1,
-   "strikes": 6,
-   "alive": false
+   "correct": 15,
+   "reads": 5,
+   "coins": 45,
+   "parries": 2,
+   "strikes": 7,
+   "alive": true
   },
   {
    "skill": 0.4,
@@ -2202,23 +2210,25 @@
   {
    "skill": 0.4,
    "seed": 651,
-   "score": 4612,
+   "score": 14091,
    "hits": 3,
-   "stage": 4,
+   "stage": 5,
    "grades": [
+    "S",
+    "S",
     "S",
     "B",
     "S",
-    "B"
+    "C"
    ],
-   "bossHits": 0,
-   "waves": 13,
-   "correct": 10,
-   "reads": 2,
-   "coins": 32,
-   "parries": 1,
-   "strikes": 4,
-   "alive": false
+   "bossHits": 1,
+   "waves": 18,
+   "correct": 15,
+   "reads": 3,
+   "coins": 50,
+   "parries": 0,
+   "strikes": 6,
+   "alive": true
   },
   {
    "skill": 0.4,
@@ -2246,15 +2256,15 @@
   {
    "skill": 0.4,
    "seed": 713,
-   "score": 8720,
+   "score": 9597,
    "hits": 4,
    "stage": 5,
    "grades": [
     "S",
+    "B",
     "S",
     "B",
-    "C",
-    "S"
+    "B"
    ],
    "bossHits": 1,
    "waves": 17,
@@ -2268,7 +2278,7 @@
   {
    "skill": 0.4,
    "seed": 744,
-   "score": 18882,
+   "score": 23040,
    "hits": 1,
    "stage": 5,
    "grades": [
@@ -2276,16 +2286,16 @@
     "S",
     "S",
     "S",
-    "S",
-    "B"
+    "B",
+    "S"
    ],
-   "bossHits": 2,
+   "bossHits": 3,
    "waves": 18,
    "correct": 17,
-   "reads": 4,
-   "coins": 70,
+   "reads": 2,
+   "coins": 74,
    "parries": 3,
-   "strikes": 6,
+   "strikes": 9,
    "alive": true
   },
   {
@@ -2337,24 +2347,25 @@
   {
    "skill": 0.4,
    "seed": 837,
-   "score": 12092,
-   "hits": 4,
+   "score": 27423,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
-    "B",
-    "C"
+    "S",
+    "S",
+    "S"
    ],
-   "bossHits": 2,
+   "bossHits": 3,
    "waves": 18,
-   "correct": 14,
+   "correct": 18,
    "reads": 3,
-   "coins": 24,
-   "parries": 1,
-   "strikes": 5,
-   "alive": false
+   "coins": 79,
+   "parries": 4,
+   "strikes": 7,
+   "alive": true
   },
   {
    "skill": 0.4,
@@ -2382,24 +2393,24 @@
   {
    "skill": 0.4,
    "seed": 899,
-   "score": 22062,
-   "hits": 2,
+   "score": 10581,
+   "hits": 3,
    "stage": 5,
    "grades": [
     "S",
-    "C",
     "S",
     "S",
-    "S",
-    "S"
+    "B",
+    "B",
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 16,
-   "reads": 3,
-   "coins": 65,
-   "parries": 2,
-   "strikes": 7,
+   "correct": 15,
+   "reads": 2,
+   "coins": 47,
+   "parries": 3,
+   "strikes": 6,
    "alive": true
   },
   {
@@ -2474,25 +2485,21 @@
   {
    "skill": 0.4,
    "seed": 1023,
-   "score": 18612,
-   "hits": 1,
-   "stage": 5,
+   "score": 2009,
+   "hits": 3,
+   "stage": 2,
    "grades": [
-    "S",
-    "S",
-    "S",
-    "S",
-    "S",
-    "B"
+    "B",
+    "S"
    ],
-   "bossHits": 2,
-   "waves": 18,
-   "correct": 17,
-   "reads": 5,
-   "coins": 74,
-   "parries": 3,
-   "strikes": 7,
-   "alive": true
+   "bossHits": 0,
+   "waves": 9,
+   "correct": 6,
+   "reads": 1,
+   "coins": 20,
+   "parries": 0,
+   "strikes": 3,
+   "alive": false
   },
   {
    "skill": 0.4,
@@ -2520,22 +2527,25 @@
   {
    "skill": 0.4,
    "seed": 1085,
-   "score": 3337,
-   "hits": 3,
-   "stage": 3,
+   "score": 21489,
+   "hits": 0,
+   "stage": 5,
    "grades": [
     "S",
     "S",
-    "C"
+    "S",
+    "S",
+    "S",
+    "S"
    ],
-   "bossHits": 0,
-   "waves": 11,
-   "correct": 8,
-   "reads": 0,
-   "coins": 23,
-   "parries": 0,
-   "strikes": 3,
-   "alive": false
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 18,
+   "reads": 2,
+   "coins": 83,
+   "parries": 2,
+   "strikes": 7,
+   "alive": true
   },
   {
    "skill": 0.4,
@@ -2746,22 +2756,22 @@
   {
    "skill": 0.6,
    "seed": 155,
-   "score": 15153,
+   "score": 15281,
    "hits": 2,
    "stage": 5,
    "grades": [
     "S",
-    "B",
     "S",
     "S",
+    "S",
     "B",
-    "S"
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
    "correct": 16,
-   "reads": 4,
-   "coins": 51,
+   "reads": 2,
+   "coins": 56,
    "parries": 2,
    "strikes": 6,
    "alive": true
@@ -2769,24 +2779,24 @@
   {
    "skill": 0.6,
    "seed": 186,
-   "score": 8230,
-   "hits": 4,
+   "score": 13247,
+   "hits": 2,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
+    "S",
     "B",
-    "B",
-    "C"
+    "B"
    ],
-   "bossHits": 1,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 14,
+   "correct": 16,
    "reads": 4,
-   "coins": 40,
-   "parries": 0,
-   "strikes": 6,
+   "coins": 51,
+   "parries": 3,
+   "strikes": 5,
    "alive": true
   },
   {
@@ -2838,24 +2848,24 @@
   {
    "skill": 0.6,
    "seed": 279,
-   "score": 26469,
-   "hits": 0,
+   "score": 18256,
+   "hits": 2,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
-    "S",
-    "S",
+    "B",
+    "B",
     "S"
    ],
    "bossHits": 3,
    "waves": 18,
-   "correct": 18,
+   "correct": 16,
    "reads": 3,
-   "coins": 80,
+   "coins": 60,
    "parries": 3,
-   "strikes": 8,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -3045,35 +3055,36 @@
   {
    "skill": 0.6,
    "seed": 558,
-   "score": 12423,
-   "hits": 3,
+   "score": 23377,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
     "S",
+    "B",
     "S",
-    "C",
+    "S",
     "S"
    ],
-   "bossHits": 1,
-   "waves": 17,
-   "correct": 14,
-   "reads": 3,
-   "coins": 49,
-   "parries": 1,
-   "strikes": 9,
-   "alive": false
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 17,
+   "reads": 6,
+   "coins": 72,
+   "parries": 2,
+   "strikes": 8,
+   "alive": true
   },
   {
    "skill": 0.6,
    "seed": 589,
-   "score": 14456,
+   "score": 13794,
    "hits": 3,
    "stage": 5,
    "grades": [
     "S",
-    "S",
-    "C",
+    "B",
+    "B",
     "S",
     "S",
     "B"
@@ -3081,10 +3092,10 @@
    "bossHits": 2,
    "waves": 18,
    "correct": 15,
-   "reads": 4,
-   "coins": 44,
+   "reads": 3,
+   "coins": 37,
    "parries": 2,
-   "strikes": 7,
+   "strikes": 6,
    "alive": true
   },
   {
@@ -3113,23 +3124,25 @@
   {
    "skill": 0.6,
    "seed": 651,
-   "score": 4712,
-   "hits": 3,
-   "stage": 4,
+   "score": 16708,
+   "hits": 2,
+   "stage": 5,
    "grades": [
     "S",
-    "B",
     "S",
+    "S",
+    "S",
+    "B",
     "B"
    ],
-   "bossHits": 0,
-   "waves": 13,
-   "correct": 10,
-   "reads": 3,
-   "coins": 33,
-   "parries": 1,
-   "strikes": 4,
-   "alive": false
+   "bossHits": 2,
+   "waves": 18,
+   "correct": 16,
+   "reads": 5,
+   "coins": 59,
+   "parries": 4,
+   "strikes": 6,
+   "alive": true
   },
   {
    "skill": 0.6,
@@ -3157,46 +3170,47 @@
   {
    "skill": 0.6,
    "seed": 713,
-   "score": 14758,
-   "hits": 4,
-   "stage": 5,
-   "grades": [
-    "S",
-    "B",
-    "S",
-    "S",
-    "B"
-   ],
-   "bossHits": 1,
-   "waves": 18,
-   "correct": 14,
-   "reads": 4,
-   "coins": 38,
-   "parries": 3,
-   "strikes": 6,
-   "alive": false
-  },
-  {
-   "skill": 0.6,
-   "seed": 744,
-   "score": 16219,
-   "hits": 2,
+   "score": 20550,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
     "S",
-    "B",
+    "S",
     "B"
    ],
    "bossHits": 2,
    "waves": 18,
-   "correct": 16,
-   "reads": 4,
-   "coins": 63,
-   "parries": 2,
+   "correct": 17,
+   "reads": 5,
+   "coins": 58,
+   "parries": 4,
    "strikes": 7,
+   "alive": true
+  },
+  {
+   "skill": 0.6,
+   "seed": 744,
+   "score": 25175,
+   "hits": 0,
+   "stage": 5,
+   "grades": [
+    "S",
+    "S",
+    "S",
+    "S",
+    "S",
+    "S"
+   ],
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 18,
+   "reads": 4,
+   "coins": 83,
+   "parries": 3,
+   "strikes": 9,
    "alive": true
   },
   {
@@ -3248,24 +3262,24 @@
   {
    "skill": 0.6,
    "seed": 837,
-   "score": 15513,
+   "score": 11583,
    "hits": 3,
    "stage": 5,
    "grades": [
     "S",
-    "B",
-    "B",
+    "S",
     "S",
     "B",
-    "S"
+    "B",
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
    "correct": 15,
-   "reads": 4,
-   "coins": 54,
-   "parries": 3,
-   "strikes": 6,
+   "reads": 2,
+   "coins": 37,
+   "parries": 1,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -3294,24 +3308,24 @@
   {
    "skill": 0.6,
    "seed": 899,
-   "score": 17074,
-   "hits": 1,
+   "score": 11857,
+   "hits": 3,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
-    "S",
     "B",
-    "S"
+    "B",
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 17,
-   "reads": 3,
-   "coins": 61,
-   "parries": 2,
-   "strikes": 6,
+   "correct": 15,
+   "reads": 4,
+   "coins": 51,
+   "parries": 1,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -3386,23 +3400,23 @@
   {
    "skill": 0.6,
    "seed": 1023,
-   "score": 23462,
-   "hits": 0,
+   "score": 17240,
+   "hits": 2,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
     "S",
-    "S",
-    "S"
+    "B",
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 18,
-   "reads": 6,
-   "coins": 83,
-   "parries": 4,
+   "correct": 16,
+   "reads": 4,
+   "coins": 59,
+   "parries": 1,
    "strikes": 7,
    "alive": true
   },
@@ -3432,24 +3446,24 @@
   {
    "skill": 0.6,
    "seed": 1085,
-   "score": 20553,
-   "hits": 1,
+   "score": 22034,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
     "S",
-    "B",
+    "S",
     "S"
    ],
    "bossHits": 3,
    "waves": 18,
-   "correct": 17,
-   "reads": 3,
-   "coins": 73,
-   "parries": 1,
-   "strikes": 9,
+   "correct": 18,
+   "reads": 4,
+   "coins": 84,
+   "parries": 2,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -3660,8 +3674,8 @@
   {
    "skill": 0.8,
    "seed": 155,
-   "score": 28571,
-   "hits": 0,
+   "score": 20472,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
@@ -3669,38 +3683,38 @@
     "S",
     "S",
     "S",
-    "S"
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 18,
-   "reads": 6,
-   "coins": 83,
-   "parries": 3,
+   "correct": 17,
+   "reads": 5,
+   "coins": 66,
+   "parries": 2,
    "strikes": 8,
    "alive": true
   },
   {
    "skill": 0.8,
    "seed": 186,
-   "score": 16043,
-   "hits": 2,
+   "score": 8950,
+   "hits": 4,
    "stage": 5,
    "grades": [
     "S",
+    "B",
     "S",
     "S",
-    "S",
-    "S",
+    "B",
     "C"
    ],
    "bossHits": 1,
    "waves": 18,
-   "correct": 16,
-   "reads": 6,
-   "coins": 65,
+   "correct": 14,
+   "reads": 3,
+   "coins": 47,
    "parries": 2,
-   "strikes": 5,
+   "strikes": 6,
    "alive": true
   },
   {
@@ -3752,24 +3766,24 @@
   {
    "skill": 0.8,
    "seed": 279,
-   "score": 25659,
-   "hits": 1,
+   "score": 25547,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
     "S",
-    "B",
+    "S",
     "S"
    ],
    "bossHits": 3,
    "waves": 18,
-   "correct": 17,
+   "correct": 18,
    "reads": 5,
-   "coins": 76,
-   "parries": 3,
-   "strikes": 9,
+   "coins": 80,
+   "parries": 2,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -3959,47 +3973,47 @@
   {
    "skill": 0.8,
    "seed": 558,
-   "score": 16697,
-   "hits": 2,
+   "score": 25665,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
     "S",
-    "B",
     "S",
     "S",
-    "B"
+    "S",
+    "S"
    ],
-   "bossHits": 2,
+   "bossHits": 3,
    "waves": 18,
-   "correct": 16,
-   "reads": 4,
-   "coins": 57,
-   "parries": 2,
-   "strikes": 7,
+   "correct": 18,
+   "reads": 5,
+   "coins": 82,
+   "parries": 3,
+   "strikes": 10,
    "alive": true
   },
   {
    "skill": 0.8,
    "seed": 589,
-   "score": 14456,
-   "hits": 3,
+   "score": 19642,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
     "S",
-    "C",
     "S",
     "S",
-    "B"
+    "B",
+    "S"
    ],
-   "bossHits": 2,
+   "bossHits": 3,
    "waves": 18,
-   "correct": 15,
-   "reads": 4,
-   "coins": 44,
+   "correct": 17,
+   "reads": 5,
+   "coins": 63,
    "parries": 2,
-   "strikes": 7,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -4028,24 +4042,24 @@
   {
    "skill": 0.8,
    "seed": 651,
-   "score": 15618,
-   "hits": 2,
+   "score": 24641,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
-    "B",
+    "S",
     "S",
     "B"
    ],
    "bossHits": 2,
    "waves": 18,
-   "correct": 16,
+   "correct": 17,
    "reads": 4,
-   "coins": 59,
-   "parries": 2,
-   "strikes": 6,
+   "coins": 73,
+   "parries": 3,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -4074,46 +4088,48 @@
   {
    "skill": 0.8,
    "seed": 713,
-   "score": 9010,
-   "hits": 4,
+   "score": 24703,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
-    "S",
-    "S",
     "B",
-    "C"
+    "S",
+    "S",
+    "S",
+    "S"
    ],
-   "bossHits": 1,
-   "waves": 17,
-   "correct": 13,
-   "reads": 3,
-   "coins": 27,
-   "parries": 1,
-   "strikes": 5,
-   "alive": false
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 17,
+   "reads": 6,
+   "coins": 68,
+   "parries": 4,
+   "strikes": 8,
+   "alive": true
   },
   {
    "skill": 0.8,
    "seed": 744,
-   "score": 10738,
-   "hits": 4,
+   "score": 25715,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
     "S",
-    "B",
     "S",
-    "B"
+    "S",
+    "S",
+    "S"
    ],
-   "bossHits": 1,
+   "bossHits": 3,
    "waves": 18,
-   "correct": 14,
-   "reads": 3,
-   "coins": 47,
-   "parries": 1,
-   "strikes": 7,
-   "alive": false
+   "correct": 18,
+   "reads": 6,
+   "coins": 85,
+   "parries": 3,
+   "strikes": 9,
+   "alive": true
   },
   {
    "skill": 0.8,
@@ -4164,24 +4180,24 @@
   {
    "skill": 0.8,
    "seed": 837,
-   "score": 17867,
-   "hits": 2,
+   "score": 29081,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
-    "A",
     "S",
     "S",
-    "C",
+    "S",
+    "S",
     "S"
    ],
    "bossHits": 3,
    "waves": 18,
-   "correct": 16,
-   "reads": 4,
-   "coins": 53,
-   "parries": 2,
-   "strikes": 7,
+   "correct": 18,
+   "reads": 5,
+   "coins": 82,
+   "parries": 4,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -4210,22 +4226,22 @@
   {
    "skill": 0.8,
    "seed": 899,
-   "score": 18499,
-   "hits": 1,
+   "score": 12626,
+   "hits": 2,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
-    "S",
     "B",
-    "S"
+    "S",
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 17,
-   "reads": 3,
-   "coins": 65,
+   "correct": 16,
+   "reads": 2,
+   "coins": 57,
    "parries": 2,
    "strikes": 7,
    "alive": true
@@ -4302,23 +4318,23 @@
   {
    "skill": 0.8,
    "seed": 1023,
-   "score": 22297,
-   "hits": 1,
+   "score": 17240,
+   "hits": 2,
    "stage": 5,
    "grades": [
     "S",
     "S",
+    "S",
+    "S",
     "B",
-    "S",
-    "S",
-    "S"
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 17,
-   "reads": 6,
-   "coins": 84,
-   "parries": 5,
+   "correct": 16,
+   "reads": 4,
+   "coins": 59,
+   "parries": 1,
    "strikes": 7,
    "alive": true
   },
@@ -4348,24 +4364,24 @@
   {
    "skill": 0.8,
    "seed": 1085,
-   "score": 22158,
-   "hits": 0,
+   "score": 21328,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
     "S",
-    "S",
+    "B",
     "S"
    ],
    "bossHits": 3,
    "waves": 18,
-   "correct": 18,
-   "reads": 5,
-   "coins": 87,
-   "parries": 2,
-   "strikes": 10,
+   "correct": 17,
+   "reads": 4,
+   "coins": 73,
+   "parries": 3,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -4578,7 +4594,7 @@
   {
    "skill": 0.9,
    "seed": 155,
-   "score": 28253,
+   "score": 28721,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -4592,16 +4608,16 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 5,
-   "coins": 82,
-   "parries": 4,
-   "strikes": 7,
+   "reads": 6,
+   "coins": 81,
+   "parries": 3,
+   "strikes": 8,
    "alive": true
   },
   {
    "skill": 0.9,
    "seed": 186,
-   "score": 18976,
+   "score": 19069,
    "hits": 1,
    "stage": 5,
    "grades": [
@@ -4615,10 +4631,10 @@
    "bossHits": 2,
    "waves": 18,
    "correct": 17,
-   "reads": 6,
-   "coins": 69,
-   "parries": 2,
-   "strikes": 7,
+   "reads": 5,
+   "coins": 67,
+   "parries": 3,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -4670,7 +4686,7 @@
   {
    "skill": 0.9,
    "seed": 279,
-   "score": 26269,
+   "score": 26359,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -4685,9 +4701,9 @@
    "waves": 18,
    "correct": 18,
    "reads": 4,
-   "coins": 82,
+   "coins": 81,
    "parries": 3,
-   "strikes": 9,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -4877,30 +4893,7 @@
   {
    "skill": 0.9,
    "seed": 558,
-   "score": 16697,
-   "hits": 2,
-   "stage": 5,
-   "grades": [
-    "S",
-    "S",
-    "B",
-    "S",
-    "S",
-    "B"
-   ],
-   "bossHits": 2,
-   "waves": 18,
-   "correct": 16,
-   "reads": 4,
-   "coins": 57,
-   "parries": 2,
-   "strikes": 7,
-   "alive": true
-  },
-  {
-   "skill": 0.9,
-   "seed": 589,
-   "score": 24987,
+   "score": 25665,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -4914,10 +4907,33 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 3,
-   "coins": 66,
+   "reads": 5,
+   "coins": 82,
    "parries": 3,
-   "strikes": 8,
+   "strikes": 10,
+   "alive": true
+  },
+  {
+   "skill": 0.9,
+   "seed": 589,
+   "score": 19322,
+   "hits": 1,
+   "stage": 5,
+   "grades": [
+    "S",
+    "S",
+    "S",
+    "S",
+    "S",
+    "B"
+   ],
+   "bossHits": 2,
+   "waves": 18,
+   "correct": 17,
+   "reads": 4,
+   "coins": 51,
+   "parries": 2,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -4946,24 +4962,24 @@
   {
    "skill": 0.9,
    "seed": 651,
-   "score": 15618,
-   "hits": 2,
+   "score": 24641,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
-    "B",
+    "S",
     "S",
     "B"
    ],
    "bossHits": 2,
    "waves": 18,
-   "correct": 16,
+   "correct": 17,
    "reads": 4,
-   "coins": 59,
-   "parries": 2,
-   "strikes": 6,
+   "coins": 73,
+   "parries": 3,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -4992,7 +5008,7 @@
   {
    "skill": 0.9,
    "seed": 713,
-   "score": 20550,
+   "score": 20310,
    "hits": 1,
    "stage": 5,
    "grades": [
@@ -5006,17 +5022,17 @@
    "bossHits": 2,
    "waves": 18,
    "correct": 17,
-   "reads": 5,
+   "reads": 6,
    "coins": 58,
    "parries": 4,
-   "strikes": 7,
+   "strikes": 6,
    "alive": true
   },
   {
    "skill": 0.9,
    "seed": 744,
-   "score": 17819,
-   "hits": 1,
+   "score": 24940,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
@@ -5024,15 +5040,15 @@
     "S",
     "S",
     "S",
-    "B"
+    "S"
    ],
-   "bossHits": 2,
+   "bossHits": 3,
    "waves": 18,
-   "correct": 17,
-   "reads": 3,
-   "coins": 63,
+   "correct": 18,
+   "reads": 5,
+   "coins": 79,
    "parries": 1,
-   "strikes": 7,
+   "strikes": 11,
    "alive": true
   },
   {
@@ -5084,7 +5100,7 @@
   {
    "skill": 0.9,
    "seed": 837,
-   "score": 27421,
+   "score": 28153,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -5098,10 +5114,10 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 5,
-   "coins": 81,
+   "reads": 4,
+   "coins": 76,
    "parries": 3,
-   "strikes": 8,
+   "strikes": 9,
    "alive": true
   },
   {
@@ -5130,7 +5146,7 @@
   {
    "skill": 0.9,
    "seed": 899,
-   "score": 17844,
+   "score": 19175,
    "hits": 1,
    "stage": 5,
    "grades": [
@@ -5144,10 +5160,10 @@
    "bossHits": 2,
    "waves": 18,
    "correct": 17,
-   "reads": 2,
-   "coins": 66,
-   "parries": 2,
-   "strikes": 6,
+   "reads": 5,
+   "coins": 65,
+   "parries": 0,
+   "strikes": 9,
    "alive": true
   },
   {
@@ -5222,7 +5238,7 @@
   {
    "skill": 0.9,
    "seed": 1023,
-   "score": 24102,
+   "score": 21455,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -5236,9 +5252,9 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 6,
-   "coins": 84,
-   "parries": 5,
+   "reads": 3,
+   "coins": 78,
+   "parries": 2,
    "strikes": 7,
    "alive": true
   },
@@ -5268,24 +5284,24 @@
   {
    "skill": 0.9,
    "seed": 1085,
-   "score": 21108,
-   "hits": 1,
+   "score": 22634,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
     "S",
     "S",
     "S",
-    "B",
+    "S",
     "S"
    ],
    "bossHits": 3,
    "waves": 18,
-   "correct": 17,
-   "reads": 5,
-   "coins": 77,
+   "correct": 18,
+   "reads": 4,
+   "coins": 85,
    "parries": 2,
-   "strikes": 10,
+   "strikes": 9,
    "alive": true
   },
   {
@@ -5497,7 +5513,7 @@
   {
    "skill": 1,
    "seed": 155,
-   "score": 29047,
+   "score": 28721,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -5511,8 +5527,8 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 7,
-   "coins": 84,
+   "reads": 6,
+   "coins": 81,
    "parries": 3,
    "strikes": 8,
    "alive": true
@@ -5520,7 +5536,7 @@
   {
    "skill": 1,
    "seed": 186,
-   "score": 18976,
+   "score": 19376,
    "hits": 1,
    "stage": 5,
    "grades": [
@@ -5534,10 +5550,10 @@
    "bossHits": 2,
    "waves": 18,
    "correct": 17,
-   "reads": 6,
-   "coins": 69,
+   "reads": 5,
+   "coins": 70,
    "parries": 2,
-   "strikes": 7,
+   "strikes": 9,
    "alive": true
   },
   {
@@ -5589,7 +5605,7 @@
   {
    "skill": 1,
    "seed": 279,
-   "score": 26885,
+   "score": 26359,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -5603,10 +5619,10 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 5,
-   "coins": 83,
+   "reads": 4,
+   "coins": 81,
    "parries": 3,
-   "strikes": 9,
+   "strikes": 8,
    "alive": true
   },
   {
@@ -5796,30 +5812,7 @@
   {
    "skill": 1,
    "seed": 558,
-   "score": 20091,
-   "hits": 1,
-   "stage": 5,
-   "grades": [
-    "S",
-    "S",
-    "S",
-    "S",
-    "S",
-    "B"
-   ],
-   "bossHits": 2,
-   "waves": 18,
-   "correct": 17,
-   "reads": 5,
-   "coins": 66,
-   "parries": 2,
-   "strikes": 8,
-   "alive": true
-  },
-  {
-   "skill": 1,
-   "seed": 589,
-   "score": 24718,
+   "score": 25489,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -5833,9 +5826,32 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 3,
-   "coins": 65,
-   "parries": 4,
+   "reads": 4,
+   "coins": 84,
+   "parries": 2,
+   "strikes": 11,
+   "alive": true
+  },
+  {
+   "skill": 1,
+   "seed": 589,
+   "score": 26144,
+   "hits": 0,
+   "stage": 5,
+   "grades": [
+    "S",
+    "S",
+    "S",
+    "S",
+    "S",
+    "S"
+   ],
+   "bossHits": 3,
+   "waves": 18,
+   "correct": 18,
+   "reads": 5,
+   "coins": 66,
+   "parries": 3,
    "strikes": 7,
    "alive": true
   },
@@ -5865,8 +5881,8 @@
   {
    "skill": 1,
    "seed": 651,
-   "score": 22755,
-   "hits": 1,
+   "score": 32596,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
@@ -5874,15 +5890,15 @@
     "S",
     "S",
     "S",
-    "B"
+    "S"
    ],
-   "bossHits": 2,
+   "bossHits": 3,
    "waves": 18,
-   "correct": 17,
-   "reads": 3,
-   "coins": 70,
-   "parries": 2,
-   "strikes": 6,
+   "correct": 18,
+   "reads": 6,
+   "coins": 80,
+   "parries": 4,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -5911,7 +5927,7 @@
   {
    "skill": 1,
    "seed": 713,
-   "score": 20802,
+   "score": 20310,
    "hits": 1,
    "stage": 5,
    "grades": [
@@ -5925,17 +5941,17 @@
    "bossHits": 2,
    "waves": 18,
    "correct": 17,
-   "reads": 4,
-   "coins": 61,
+   "reads": 6,
+   "coins": 58,
    "parries": 4,
-   "strikes": 8,
+   "strikes": 6,
    "alive": true
   },
   {
    "skill": 1,
    "seed": 744,
-   "score": 19279,
-   "hits": 1,
+   "score": 25635,
+   "hits": 0,
    "stage": 5,
    "grades": [
     "S",
@@ -5943,15 +5959,15 @@
     "S",
     "S",
     "S",
-    "B"
+    "S"
    ],
-   "bossHits": 2,
+   "bossHits": 3,
    "waves": 18,
-   "correct": 17,
-   "reads": 4,
-   "coins": 71,
-   "parries": 2,
-   "strikes": 8,
+   "correct": 18,
+   "reads": 5,
+   "coins": 85,
+   "parries": 3,
+   "strikes": 10,
    "alive": true
   },
   {
@@ -6003,7 +6019,7 @@
   {
    "skill": 1,
    "seed": 837,
-   "score": 28271,
+   "score": 27349,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -6017,10 +6033,10 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 7,
-   "coins": 83,
-   "parries": 3,
-   "strikes": 8,
+   "reads": 6,
+   "coins": 77,
+   "parries": 2,
+   "strikes": 9,
    "alive": true
   },
   {
@@ -6049,8 +6065,8 @@
   {
    "skill": 1,
    "seed": 899,
-   "score": 26236,
-   "hits": 0,
+   "score": 18294,
+   "hits": 1,
    "stage": 5,
    "grades": [
     "S",
@@ -6058,15 +6074,15 @@
     "S",
     "S",
     "S",
-    "S"
+    "B"
    ],
-   "bossHits": 3,
+   "bossHits": 2,
    "waves": 18,
-   "correct": 18,
+   "correct": 17,
    "reads": 4,
-   "coins": 71,
+   "coins": 61,
    "parries": 2,
-   "strikes": 8,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -6141,7 +6157,7 @@
   {
    "skill": 1,
    "seed": 1023,
-   "score": 24542,
+   "score": 21455,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -6155,10 +6171,10 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 6,
-   "coins": 85,
-   "parries": 5,
-   "strikes": 8,
+   "reads": 3,
+   "coins": 78,
+   "parries": 2,
+   "strikes": 7,
    "alive": true
   },
   {
@@ -6187,7 +6203,7 @@
   {
    "skill": 1,
    "seed": 1085,
-   "score": 22414,
+   "score": 22634,
    "hits": 0,
    "stage": 5,
    "grades": [
@@ -6201,10 +6217,10 @@
    "bossHits": 3,
    "waves": 18,
    "correct": 18,
-   "reads": 5,
-   "coins": 87,
-   "parries": 1,
-   "strikes": 11,
+   "reads": 4,
+   "coins": 85,
+   "parries": 2,
+   "strikes": 9,
    "alive": true
   },
   {
@@ -6330,27 +6346,27 @@
   },
   {
    "skill": 0.2,
-   "score": 9477
+   "score": 9833
   },
   {
    "skill": 0.4,
-   "score": 13068
+   "score": 13908
   },
   {
    "skill": 0.6,
-   "score": 15153
+   "score": 15763
   },
   {
    "skill": 0.8,
-   "score": 18349
+   "score": 20870
   },
   {
    "skill": 0.9,
-   "score": 20495
+   "score": 21455
   },
   {
    "skill": 1,
-   "score": 21362
+   "score": 21455
   }
  ],
  "determinismPairs": [
@@ -6374,8 +6390,8 @@
   ],
   [
    155,
-   15153,
-   15153,
+   15281,
+   15281,
    18
   ],
   [

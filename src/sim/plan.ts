@@ -210,6 +210,9 @@ export function buildPlan(seed: number): Plan {
         wave.mirrorFlash = false;
         wave.smokeAt = FIRST_WAVE_SMOKE;
         wave.pingAt = FIRST_WAVE_TIME - 1.2;
+        // A first-timer has to move: a first wave that lands in MID is won by standing still, which
+        // teaches nothing about the only verb the game asks for. Deterministic per seed.
+        if (wave.realLane === 1) wave.realLane = new Rng(seed ^ 0x1b873593).chance(0.5) ? 0 : 2;
         wave.buy = [1, 1, 1];
         wave.buy[wave.realLane] = 3;
       }

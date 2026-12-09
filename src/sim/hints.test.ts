@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countHint, hintSummary, missHint, tellKind, type HintCounts } from './hints';
+import { countHint, hintSummary, hintTip, missHint, tellKind, type HintCounts } from './hints';
 import { buildPlan, landLane } from './plan';
 import type { Lane, Wave } from './types';
 
@@ -94,5 +94,15 @@ describe('the results-screen summary', () => {
     expect(line.startsWith('BEATEN BY  ')).toBe(true);
     expect(line.match(/x\d/g)).toHaveLength(2);
     expect(line.endsWith('·  +2')).toBe(true);
+  });
+
+  it('picks the tip for the tell that beat the run most often, and none when nothing did', () => {
+    expect(hintTip({})).toBe('');
+    const counts: HintCounts = {};
+    countHint(counts, { kind: 'smoke', lane: 0, text: '' });
+    countHint(counts, { kind: 'sidestep', lane: 1, text: '' });
+    countHint(counts, { kind: 'sidestep', lane: 2, text: '' });
+    expect(hintTip(counts)).toBe('FOLLOW THE VIOLET CHEVRONS');
+    expect(hintTip({ pips: 1 })).toBe('TWO SMOKES: COUNT THE PIPS');
   });
 });

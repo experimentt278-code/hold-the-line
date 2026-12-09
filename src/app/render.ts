@@ -714,6 +714,8 @@ export interface LoadoutOpts {
   missions: MissionView[];
   score: number;
   grade?: string;
+  /** What beat the player so far, e.g. "BEATEN BY  SMOKE x2". Empty on a clean run. */
+  beatenBy?: string;
 }
 
 /** Between-stage loadout: three upgrade cards bought with coins earned in play. */
@@ -726,6 +728,8 @@ export function drawLoadout(ctx: CanvasRenderingContext2D, time: number, o: Load
   coinGlyph(ctx, W / 2 - 78, 202, 11);
   glowText(ctx, `${o.coins} COINS`, W / 2 - 52, 202, 30, COLORS.yellow, 'left');
   plainText(ctx, `SCORE ${o.score}`, W / 2 + 150, 202, 20, 'rgba(200,235,255,0.8)', 'left', '700');
+  // Mid-run teaching: the pause between stages is the moment a player can act on what beat them.
+  if (o.beatenBy) glowText(ctx, o.beatenBy, W - 30, 78, 20, COLORS.orange, 'right', '700');
 
   // stage mission recap, one compact row under the coins
   if (o.missions.length) {

@@ -3,7 +3,7 @@ import { Bot, simulateBotRun } from './sim/bot';
 import { hashSeed } from './sim/rng';
 import { STAGES } from './sim/plan';
 import { MODIFIER_TEXT } from './sim/types';
-import { countHint, hintSummary, missHint, type HintCounts } from './sim/hints';
+import { countHint, hintSummary, hintTip, missHint, type HintCounts } from './sim/hints';
 import { priceOf, upgradeLevel } from './sim/upgrades';
 import type { Lane } from './sim/types';
 import { Sound } from './app/audio';
@@ -449,7 +449,10 @@ function drawResults(): void {
   }
   drawMiniBoard(40, 40, 10);
   const beatenBy = hintSummary(missCounts);
-  if (beatenBy) glowText(ctx, beatenBy, 40, 650, 20, COLORS.orange, 'left', '700');
+  if (beatenBy) {
+    glowText(ctx, beatenBy, 40, 650, 20, COLORS.orange, 'left', '700');
+    glowText(ctx, `TIP: ${hintTip(missCounts)}`, 40, 676, 17, 'rgba(160,230,255,0.85)', 'left', '700');
+  }
   // The one-more-run hook: what the booth record is, and how far the next rank is.
   const best = bestOnBoard();
   const nextR = nextRankFor(p.score);
@@ -595,6 +598,7 @@ function frame(now: number): void {
       missions: game.missionViews(),
       score: p.score,
       grade: p.grades[game.stageIndex - 1],
+      beatenBy: hintSummary(missCounts, 1),
     });
   } else {
     drawGame(ctx, game, ghost, fx, time, {

@@ -28,7 +28,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3 (Event 
 
 Every tell has a shape as well as a colour, so the game does not rely on colour alone.
 
-Lose a wave and the game names the answer on screen for two seconds (`SIDESTEP: RIGHT`, `PIPS: MID`), and the results screen totals what beat you (`BEATEN BY  SIDESTEP x2`). A booth player gets one run, so the run has to teach while it punishes.
+Lose a wave and the game names the answer on screen for two seconds (`SIDESTEP: RIGHT`, `PIPS: MID`), and the tally of what beat you shows on the between-stage screen and again at the end (`BEATEN BY  SIDESTEP x2`), with the tip for the top cause. A booth player gets one run, so the run has to teach while it punishes.
 
 ## Stages
 
@@ -73,7 +73,7 @@ Correct hold +100, early read +50, clutch rotation +40, parry +120, strike break
 
 ```
 npm ci
-npm test        # vitest: 78 tests across sim, v3 mechanics, visitor runs, missions, upgrades, stages, balance, leaderboard
+npm test        # vitest: 79 tests across sim, v3 mechanics, visitor runs, missions, upgrades, stages, balance, leaderboard
 npm run build   # tsc --noEmit && vite build
 npx vite preview
 ```

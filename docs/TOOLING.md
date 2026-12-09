@@ -12,7 +12,7 @@ Hold the Line is a TypeScript, canvas-2D booth game with no runtime dependencies
 | JetBrains Junie CLI (headless, Gemini-backed) | Bounded, verifiable edits only: the extra determinism test file and a draft of the Pages deploy workflow, both reviewed and corrected by hand | `.junie/guidelines.md`, `src/sim/extra.test.ts`, `AI_SHOWCASE.md` |
 | TypeScript 5 (strict) | The whole game and simulation | `tsconfig.json`, `npx tsc --noEmit` in CI |
 | Vite | Dev server and single-page build | `vite.config.ts`, `npm run build` |
-| Vitest | 78 tests: determinism, scoring, strikes, parries, wave types, boss, missions, upgrades, balance, leaderboard, visitor runs, the lost-wave answer line | `src/**/*.test.ts` |
+| Vitest | 79 tests: determinism, scoring, strikes, parries, wave types, boss, missions, upgrades, balance, leaderboard, visitor runs, the lost-wave answer line | `src/**/*.test.ts` |
 | GitHub Pages | Serves the built game at the public URL. The hosted-Actions deploy was dropped in `ddf7a3c`: the project token has no workflow scope, so the page is a built `gh-pages` branch pushed from the machine that builds it | `ddf7a3c`, `vite.config.ts` |
 | Kotlin 2.1 / JVM 11 | Independent balance lab: re-reads the exported golden runs and re-asserts 14 invariants in a second language | `tools/balancelab/BalanceLab.kt`, `docs/balance-golden.json` |
 

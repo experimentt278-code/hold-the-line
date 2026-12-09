@@ -44,6 +44,15 @@ export function missHint(w: Wave): MissHint {
   return { kind, lane, text: `${TELL_LABEL[kind]}: ${LANE_NAMES[lane]}` };
 }
 
+/** What to do about each tell, in the game's own words. One line, same words every time. */
+export const TELL_TIP: Record<TellKind, string> = {
+  smoke: 'WATCH THE SMOKE PUFF, NOT THE FLASH',
+  pips: 'TWO SMOKES: COUNT THE PIPS',
+  sidestep: 'FOLLOW THE VIOLET CHEVRONS',
+  rush: 'RUSH: MOVE ON THE HARD FLASH',
+  boss: 'BOSS PHASES CHANGE THE RULE',
+};
+
 export type HintCounts = Partial<Record<TellKind, number>>;
 
 export function countHint(counts: HintCounts, h: MissHint): HintCounts {
@@ -63,4 +72,12 @@ export function hintSummary(counts: HintCounts, max = 2): string {
   const shown = rows.slice(0, max).map(([k, n]) => `${TELL_LABEL[k]} x${n}`).join('  ·  ');
   const rest = rows.slice(max).reduce((n, [, c]) => n + c, 0);
   return `BEATEN BY  ${shown}${rest ? `  ·  +${rest}` : ''}`;
+}
+
+/** The single tip worth printing: the tell that beat this run most often. Empty when nothing was lost. */
+export function hintTip(counts: HintCounts): string {
+  const rows = (Object.entries(counts) as [TellKind, number][])
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1] || TELL_ORDER.indexOf(a[0]) - TELL_ORDER.indexOf(b[0]));
+  return rows.length ? TELL_TIP[rows[0][0]] : '';
 }

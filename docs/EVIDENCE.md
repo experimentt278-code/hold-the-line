@@ -5,11 +5,11 @@ Everything below runs offline after `npm ci`. Each line names a claim and the co
 | Claim | How to check it |
 | --- | --- |
 | It builds, types are strict, no runtime dependencies | `npm ci && npm run build` (`tsc --noEmit` runs first). `package.json` has no `dependencies`. |
-| The test suite passes | `npm test` prints 78 passing tests in 11 files. |
+| The test suite passes | `npm test` prints 79 passing tests in 11 files. |
 | The simulation is deterministic | `npm test -- src/sim/extra.test.ts` replays the same seed twice and compares scores. No `Math.random` anywhere in `src/sim`: `grep -rn "Math.random" src/sim` returns nothing. |
 | A full run stays under three minutes | `npm test -- src/sim/balance.test.ts` and `src/sim/stages.test.ts` assert the plan length and the session ceiling. |
 | A visitor run is one stage and about 25 seconds | `npm test -- src/sim/visitor.test.ts`: it plays a visitor run out, asserts three waves, one grade, and a run under 40 seconds, and asserts the waves are the same prefix the full run uses on that seed. |
-| A lost wave tells you the answer | Lose a wave on the deployed page: the line above CORE HIT names the tell that was true (`SMOKE: LEFT`), and the results screen totals them (`BEATEN BY  SMOKE x2`). `npm test -- src/sim/hints.test.ts` covers every wave type, including that a flanker is named by the lane it moved to. |
+| A lost wave tells you the answer | Lose a wave on the deployed page: the line above CORE HIT names the tell that was true (`SMOKE: LEFT`), the loadout screen and the results screen total them (`BEATEN BY  SMOKE x2`, plus a one-line tip). `npm test -- src/sim/hints.test.ts` covers every wave type, including that a flanker is named by the lane it moved to. |
 | Balance is measured, not guessed | `npm run export:golden` writes 280 bot runs to `docs/balance-golden.json`; `tools/balancelab/BalanceLab.kt` re-reads that file in Kotlin and re-asserts 14 invariants with its own JSON reader (`kotlinc tools/balancelab/BalanceLab.kt -include-runtime -d lab.jar && java -jar lab.jar docs/balance-golden.json`). |
 | No network, no accounts, no data collected | `grep -rn "fetch(\|XMLHttpRequest\|WebSocket" src` returns nothing; the only storage is `localStorage` for the local leaderboard. |
 | The booth behaviour works | Open the deployed page with `?kiosk=1` (fullscreen, hidden cursor, auto-restart 30 s after results) and `?view=leaderboard` on a second screen. |

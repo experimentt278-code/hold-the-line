@@ -492,9 +492,12 @@ function drawResults(): void {
   const best = bestOnBoard();
   const nextR = nextRankFor(p.score);
   glowText(ctx, quickRun ? 'VISITOR RUN · ONE STAGE' : 'FULL RUN', W - 30, 96, 22, COLORS.cyan, 'right', '800');
-  glowText(ctx, 'BOOTH BEST', W - 30, 150, 20, COLORS.yellow, 'right', '700');
-  glowText(ctx, String(best), W - 30, 196, 44, COLORS.white, 'right');
-  if (best > 0 && p.score >= best) glowText(ctx, 'NEW BOOTH BEST', W - 30, 228, 20, COLORS.green, 'right', '800');
+  // A board with nothing on it has no record to show; printing a zero reads as a broken number.
+  if (best > 0) {
+    glowText(ctx, 'BOOTH BEST', W - 30, 150, 20, COLORS.yellow, 'right', '700');
+    glowText(ctx, String(best), W - 30, 196, 44, COLORS.white, 'right');
+    if (p.score >= best) glowText(ctx, 'NEW BOOTH BEST', W - 30, 228, 20, COLORS.green, 'right', '800');
+  }
   if (nextR) {
     glowText(ctx, 'NEXT RANK', W - 30, 296, 20, COLORS.violet, 'right', '700');
     glowText(ctx, `${nextR.title}  +${nextR.need}`, W - 30, 334, 26, COLORS.white, 'right', '700');

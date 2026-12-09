@@ -1,3 +1,10 @@
+# v3.13: the first ten seconds
+
+- The first wave of every run is now a clean read: a plain push, no bait lane, no parry, no sidestep, no double smoke, a nine second runway instead of seven, the smoke at 3.4 s so there is 5.6 s to act, and the buy pips on the true lane. Before this, roughly a third of seeds opened with a fake in another lane, which is a cruel first impression for someone who has never played.
+- The first countdown of a run names the three tells under the tagline: `SMOKE = real lane · PIPS = how heavy · RIPPLES = noise`. The in-wave captions then repeat each one the first time it appears, so the words arrive before the trick does.
+- Later stage-1 waves keep their fakes, so the stage still teaches by stage two. The balance golden was regenerated: medians 5,033 (skill 0) to 21,362 (skill 1), rank cut-offs still inside that spread.
+- 2 new tests in `src/sim/onboarding.test.ts` (81 in 12 files): 120 seeds asserting the first wave is clean and fair, and a guard that later stage-1 waves still carry bait.
+
 # v3.12: the coaching line reaches the loadout screen and the results screen
 
 - The tally of what beat you now shows on the between-stage loadout screen, bottom left, where a player is already stopped and choosing an upgrade: `BEATEN BY  SMOKE x2`. That pause is the one moment mid-run where the lesson can change the next stage. First placement was top right and it ran into the stage headline, so it moved after looking at it on the live build.

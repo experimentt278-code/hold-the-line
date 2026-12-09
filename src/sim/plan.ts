@@ -39,6 +39,9 @@ export const REST = 1.1;
 export const LOADOUT_TIME = 6.5;
 /** Seconds a rush wave lasts. */
 export const RUSH_TIME = 2.7;
+/** The first wave of a run: a longer runway and a smoke well before it lands, for a first-timer. */
+export const FIRST_WAVE_TIME = 9.0;
+export const FIRST_WAVE_SMOKE = 3.4;
 /** Seconds each boss phase lasts, hardest last. */
 export const BOSS_TIMES = [5.6, 5.0, 4.4];
 
@@ -190,6 +193,25 @@ export function buildPlan(seed: number): Plan {
             wave.baitLane = bait();
           }
         }
+      }
+      // Onboarding: the first wave of a run is always a clean read. No bait, no parry, no sidestep,
+      // no double smoke, a longer runway, and the smoke well before it lands. A person who has never
+      // seen the game should win the first read instead of meeting a fake in the first two seconds.
+      if (s === 0 && w === 0) {
+        wave.type = 'push';
+        wave.duration = FIRST_WAVE_TIME;
+        wave.baitLane = null;
+        wave.baitFlashAt = -1;
+        wave.doubleSmoke = false;
+        wave.shiftLane = null;
+        wave.shiftAt = -1;
+        wave.parry = false;
+        wave.bossPhase = -1;
+        wave.mirrorFlash = false;
+        wave.smokeAt = FIRST_WAVE_SMOKE;
+        wave.pingAt = FIRST_WAVE_TIME - 1.2;
+        wave.buy = [1, 1, 1];
+        wave.buy[wave.realLane] = 3;
       }
       prev = landLane(wave);
       waves.push(wave);

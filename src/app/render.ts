@@ -572,6 +572,11 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
     const n = Math.ceil(COUNTDOWN - game.t);
     glowText(ctx, n > 0 ? String(n) : 'GO', W / 2, H / 2 - 40, 180, COLORS.cyan);
     glowText(ctx, 'Read the tells. Be in the right lane when they land.', W / 2, H / 2 + 70, 30, COLORS.white, 'center', '600');
+    // The first countdown of a run names the three tells, so the first wave is not the first time
+    // a newcomer hears the words.
+    if (game.stageIndex === 0 && game.index === 0) {
+      glowText(ctx, 'SMOKE = real lane   ·   PIPS = how heavy   ·   RIPPLES = noise', W / 2, H / 2 + 122, 26, COLORS.yellow, 'center', '700');
+    }
   }
 }
 

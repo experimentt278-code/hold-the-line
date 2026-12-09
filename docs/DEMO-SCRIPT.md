@@ -1,4 +1,6 @@
-# Demo video script (target 2:30, hard limit 3:00)
+# Demo video script (superseded)
+
+**The current plan is `docs/DEMO-SHOTLIST.md`**, written against the current build with in-take timecodes. This page is kept for the audio and assembly mechanics only, and its run-length figures are stale: the present build's demo run of seed 63 is 119.6 s, not 86 s.
 
 Judging reads Presentation as its own criterion, so the video has to show the game, not talk over a static frame. Record at 1280x720, 60 fps, game audio on, no music track (the synthesised sound is part of the work).
 

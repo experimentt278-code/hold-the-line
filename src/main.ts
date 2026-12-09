@@ -344,10 +344,11 @@ function drawAttract(): void {
     glowText(ctx, a, x, 400, 44, COLORS.white);
     glowText(ctx, b, x, 445, 24, 'rgba(160,230,255,0.85)', 'center', '600');
   });
-  glowText(ctx, 'EARN COINS · BUY UPGRADES · PARRY THE ARMOUR · STRIKE BEFORE IT LANDS', W / 2, 505, 21, COLORS.yellow, 'center', '700');
-  const pulse = 0.6 + 0.4 * Math.sin(time * 4);
+  glowText(ctx, 'EARN COINS · BUY UPGRADES · PARRY THE ARMOUR · STRIKE BEFORE IT LANDS', W / 2, 498, 21, COLORS.yellow, 'center', '700');
+  glowText(ctx, 'SMOKE = the real lane   ·   PIPS = how heavy the buy is   ·   RIPPLES = noise', W / 2, 534, 19, 'rgba(234,246,255,0.92)', 'center', '600');
+  const pulse = 0.84 + 0.16 * Math.sin(time * 4);
   ctx.globalAlpha = pulse;
-  glowText(ctx, 'TAP OR PRESS ANY KEY TO PLAY', W / 2, 578, 50, COLORS.orange);
+  glowText(ctx, 'TAP OR PRESS ANY KEY TO PLAY', W / 2, 586, 50, COLORS.white);
   ctx.globalAlpha = 1;
   glowText(ctx, 'V for two players', W / 2, 630, 24, 'rgba(160,230,255,0.7)', 'center', '600');
   drawMiniBoard(W - 250, 40, 5);

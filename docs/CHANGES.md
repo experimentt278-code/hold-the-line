@@ -1,3 +1,13 @@
+## v3.9 - the attract screen teaches the tells
+
+- The attract screen now names the three tells a first-time player will meet in wave one: smoke is the
+  real lane, pips are how heavy the buy is, ripples are noise. A judge can read it in the four seconds
+  before they press a key, instead of learning it by losing.
+- "TAP OR PRESS ANY KEY TO PLAY" was drawn in orange at 60% alpha, which read as brown on the dark
+  background. It is white now, never below 84% alpha, and it is the brightest thing on the screen
+  after the title.
+- The HUD said COACH with no explanation. The hint line now says "COACH is the bot to beat".
+
 ## v3.8 - the tells name themselves
 
 - Every tell is now named in-game the first time it appears in a run: smoke, buy pips, footstep

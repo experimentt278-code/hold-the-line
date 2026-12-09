@@ -662,7 +662,7 @@ function drawHud(ctx: CanvasRenderingContext2D, game: Game, opts: HudOpts): void
   ctx.fillStyle = 'rgba(160,230,255,0.45)';
   ctx.font = '600 16px system-ui, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('P pause   M mute', W - 20, H - 14);
+  ctx.fillText(opts.ghostScore !== null && opts.ghostScore !== undefined ? 'P pause   M mute   ·   COACH is the bot to beat' : 'P pause   M mute', W - 20, H - 14);
 }
 
 function drawMissionChips(ctx: CanvasRenderingContext2D, missions: MissionView[]): void {

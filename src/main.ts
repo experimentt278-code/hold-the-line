@@ -402,16 +402,16 @@ function drawAttract(): void {
   });
   // One action, on its own plate: the only thing on the screen shaped like a button.
   const pulse = 0.9 + 0.1 * Math.sin(time * 4);
-  const pw = 560, ph = 78, px = W / 2 - pw / 2, py = 462;
+  const pw = 620, ph = 80, px = W / 2 - pw / 2, py = 462;
   ctx.globalAlpha = pulse;
   ctx.fillStyle = 'rgba(55,230,255,0.10)';
   ctx.strokeStyle = COLORS.cyan;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(px, py, pw, ph, 39);
+  ctx.roundRect(px, py, pw, ph, 40);
   ctx.fill();
   ctx.stroke();
-  glowText(ctx, 'PRESS ANY KEY OR TAP', W / 2, py + 52, 42, COLORS.white);
+  glowText(ctx, 'PRESS ANY KEY OR TAP', W / 2, py + 53, 40, COLORS.white);
   ctx.globalAlpha = 1;
   glowText(ctx, '6 stages, a boss, about two and a half minutes', W / 2, 580, 22, 'rgba(160,230,255,0.55)', 'center', '600');
   glowText(ctx, 'V two players   ·   Q one-stage visitor run', W / 2, 616, 18, 'rgba(160,230,255,0.38)', 'center', '600');

@@ -570,13 +570,15 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
   if (opts.banner && opts.banner.age < 2.6) drawStageBanner(ctx, opts.banner.title, opts.banner.sub, opts.banner.age);
   if (game.phase === 'countdown' && !opts.hideCountdown) {
     const n = Math.ceil(COUNTDOWN - game.t);
-    glowText(ctx, n > 0 ? String(n) : 'GO', W / 2, H / 2 - 40, 180, COLORS.cyan);
-    glowText(ctx, 'Read the tells. Be in the right lane when they land.', W / 2, H / 2 + 70, 30, COLORS.white, 'center', '600');
+    // One guidance line inside the stage plate, and the number on its own line below it, so the
+    // stage title is never covered and two guidance texts never share a spot.
+    glowText(ctx, 'Read the tells. Be in the right lane when they land.', W / 2, H / 2 + 40, 26, COLORS.white, 'center', '600');
     // The first countdown of a run names the three tells, so the first wave is not the first time
     // a newcomer hears the words.
     if (game.stageIndex === 0 && game.index === 0) {
-      glowText(ctx, 'SMOKE = real lane   ·   PIPS = how heavy   ·   RIPPLES = noise', W / 2, H / 2 + 122, 26, COLORS.yellow, 'center', '700');
+      glowText(ctx, 'SMOKE = real lane   ·   PIPS = how heavy   ·   RIPPLES = noise', W / 2, H / 2 + 80, 24, COLORS.yellow, 'center', '700');
     }
+    glowText(ctx, n > 0 ? String(n) : 'GO', W / 2, H / 2 + 160, 84, COLORS.cyan);
   }
 }
 
@@ -702,7 +704,7 @@ export function drawStageBanner(ctx: CanvasRenderingContext2D, title: string, su
   ctx.fillStyle = 'rgba(4,8,20,0.55)';
   ctx.fillRect(0, H / 2 - 96, W, 192);
   glowText(ctx, title, W / 2, H / 2 - 34, 76, COLORS.cyan);
-  glowText(ctx, sub, W / 2, H / 2 + 40, 28, COLORS.white, 'center', '600');
+  if (sub) glowText(ctx, sub, W / 2, H / 2 + 40, 28, COLORS.white, 'center', '600');
   ctx.restore();
 }
 

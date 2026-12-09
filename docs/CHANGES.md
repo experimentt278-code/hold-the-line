@@ -1,3 +1,9 @@
+# v3.13.1: the first screen was a collision, fixed
+
+- The countdown number was drawn on top of the stage title, so "STAGE 1 FIRST BLOOD" was unreadable at the moment a player first looks at the screen. The number now sits on its own line under the stage plate.
+- Two guidance texts shared the same spot: the stage tagline in the banner and the countdown line under it. The banner plate now carries the stage name alone, and the countdown carries one guidance line. Stage taglines still appear on the between-stage screen, where they are read just before the stage they describe.
+- The tells legend stays, on its own line under the guidance line.
+
 # v3.13: the first ten seconds
 
 - The first wave of every run is now a clean read: a plain push, no bait lane, no parry, no sidestep, no double smoke, a nine second runway instead of seven, the smoke at 3.4 s so there is 5.6 s to act, and the buy pips on the true lane. Before this, roughly a third of seeds opened with a fake in another lane, which is a cruel first impression for someone who has never played.

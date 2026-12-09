@@ -104,7 +104,9 @@ function pickSeed(): number {
 
 function stageBanner(stage: number): void {
   const def = STAGES[stage];
-  banner = { title: `STAGE ${stage + 1}  ${def.name}`, sub: def.tagline, age: 0 };
+  // The banner plate holds the stage name alone: the guidance line and the countdown have their
+  // own lines under it, and two texts in one band read as a collision.
+  banner = { title: `STAGE ${stage + 1}  ${def.name}`, sub: '', age: 0 };
 }
 
 function makeGame(seed: number, players: number, attract: boolean): Game {

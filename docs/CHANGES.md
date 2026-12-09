@@ -1,3 +1,9 @@
+# v3.16.4: the board only holds human scores
+
+- A demo run used to file its own score under `BOT`, so a recorded run left a board that read like five invented players at the same number. A judge looking at that has good reason to doubt every other number on the page. Demo runs now never touch the leaderboard: `saveScore` is not called from `finishRun` for them at all.
+- With an empty board the results screen printed `BOOTH BEST 0`, which reads as a broken number. The block is now drawn only when there is a record to show; the coach line carries the target until someone beats it.
+- Checked on a true 16:9 viewport (1280x720) with storage cleared first, which is the shape the video and the screenshots use.
+
 # v3.16: the boss fight tells its own story on the results screen
 
 - A run that reached the last stage now reports the boss in the right column: which of the two bosses the seed rolled (`BOSS · LAST STAND` or `BOSS · GAUNTLET`), how far it got (`ALL THREE PHASES BROKEN`, `BROKE 2 OF 3`, `NO PHASES BROKEN`), and, when it fell short, the phase that stopped it and what that phase asked for (`PHASE 3 WAS TWO SMOKES AND ARMOUR`). A run that died before the last stage shows nothing.

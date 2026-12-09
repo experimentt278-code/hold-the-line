@@ -417,7 +417,7 @@ function drawAttract(): void {
   glowText(ctx, 'V two players   ·   Q one-stage visitor run', W / 2, 616, 18, 'rgba(160,230,255,0.38)', 'center', '600');
   // The board sits in the lower right, clear of the title, so a passer-by sees a score to beat.
   // A fresh browser has none yet; the screen stays clean rather than inventing a target.
-  if (board.length) drawMiniBoard(W - 44, 392, 5, 'right');
+  if (board.length) drawMiniBoard(W - 44, 436, 5, 'right');
 }
 
 function drawMiniBoard(x: number, y: number, n: number, align: CanvasTextAlign = 'left'): void {

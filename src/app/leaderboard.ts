@@ -6,6 +6,8 @@ export interface Entry {
 }
 
 export const LB_KEY = 'htl.leaderboard.v1';
+/** Visitor runs are one stage, so they get their own board instead of mixing with full runs. */
+export const QUICK_KEY = 'htl.leaderboard.v1.visitor';
 export const LB_SIZE = 10;
 
 export function cleanInitials(raw: string): string {
@@ -35,9 +37,9 @@ function safeStore(): Pick<Storage, 'getItem' | 'setItem'> {
   }
 }
 
-export function loadBoard(store: Pick<Storage, 'getItem'> = safeStore()): Entry[] {
+export function loadBoard(store: Pick<Storage, 'getItem'> = safeStore(), key: string = LB_KEY): Entry[] {
   try {
-    const raw = store.getItem(LB_KEY);
+    const raw = store.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Entry[];
     if (!Array.isArray(parsed)) return [];
@@ -50,9 +52,9 @@ export function loadBoard(store: Pick<Storage, 'getItem'> = safeStore()): Entry[
   }
 }
 
-export function saveBoard(list: Entry[], store: Pick<Storage, 'setItem'> = safeStore()): void {
+export function saveBoard(list: Entry[], store: Pick<Storage, 'setItem'> = safeStore(), key: string = LB_KEY): void {
   try {
-    store.setItem(LB_KEY, JSON.stringify(list));
+    store.setItem(key, JSON.stringify(list));
   } catch {
     /* storage full or blocked: the game still works */
   }

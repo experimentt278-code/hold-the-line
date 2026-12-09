@@ -1,4 +1,4 @@
-import { Game, rankFor } from './sim/game';
+import { Game, rankFor, nextRankFor } from './sim/game';
 import { Bot, simulateBotRun } from './sim/bot';
 import { hashSeed } from './sim/rng';
 import { STAGES } from './sim/plan';
@@ -6,7 +6,7 @@ import { MODIFIER_TEXT } from './sim/types';
 import { priceOf, upgradeLevel } from './sim/upgrades';
 import type { Lane } from './sim/types';
 import { Sound } from './app/audio';
-import { announce, cleanInitials, insertEntry, loadBoard, qualifies, saveBoard, LB_KEY } from './app/leaderboard';
+import { announce, cleanInitials, insertEntry, loadBoard, qualifies, saveBoard, LB_KEY, QUICK_KEY, type Entry } from './app/leaderboard';
 import {
   COLORS, H, W, LANE_X, burst, confetti, drawAchievementCard, drawBackground, drawGame, drawLoadout, glowText, laneShape, newFx, updateFx, type Fx,
 } from './app/render';
@@ -27,6 +27,12 @@ const VIEW = params.get('view');
 const FIXED_SEED = params.get('seed');
 const DAILY = params.get('daily') === '1';
 const COACH_SKILL = 0.25;
+/**
+ * Visitor run: one stage, about twenty five seconds. A passer-by at a booth gets a whole game in
+ * under half a minute, and a judge with thirty seconds can play it instead of only reading about it.
+ * Started with Q on the attract screen or by opening the page with ?mode=visitor.
+ */
+const VISITOR = params.get('mode') === 'visitor' || params.get('quick') === '1';
 /** Attract mode does not linger on the loadout screen. */
 const ATTRACT_LOADOUT = 0.8;
 
@@ -55,10 +61,19 @@ fit();
 
 const sound = new Sound();
 let board = loadBoard();
+/** Visitor runs are one stage, so they keep their own board and never mix with full runs. */
+let visitorBoard = loadBoard(undefined, QUICK_KEY);
+
+/** The board the current run files to. */
+function activeBoard(): typeof board {
+  return quickRun ? visitorBoard : board;
+}
 
 type Mode = 'attract' | 'play' | 'results' | 'paused';
 let mode: Mode = 'attract';
 let versus = false;
+/** True while the current run is a one-stage visitor run. */
+let quickRun = VISITOR;
 let game: Game;
 let ghost: Game | null = null;
 let ghostBot: Bot | null = null;
@@ -138,12 +153,13 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
     },
     onLoadout: () => { if (!attract || DEMO_AUDIO) sound.tick(); },
     onOver: () => { if (!attract) finishRun(); else document.body.dataset.runEnded = '1'; },
-  }, attract && !DEMO ? { loadoutTime: ATTRACT_LOADOUT } : {});
+  }, attract && !DEMO ? { loadoutTime: ATTRACT_LOADOUT } : { stageCount: quickRun ? 1 : STAGES.length });
   return g;
 }
 
-function startPlay(vs: boolean): void {
+function startPlay(vs: boolean, quick: boolean = quickRun): void {
   versus = vs;
+  quickRun = quick && !vs;
   runCount++;
   const seed = pickSeed();
   game = makeGame(seed, vs ? 2 : 1, false);
@@ -206,9 +222,15 @@ function finishRun(): void {
 function saveScore(): void {
   if (saved || versus) return;
   const p = game.players[0];
-  if (qualifies(board, p.score)) {
-    board = insertEntry(board, { initials: cleanInitials(initials), score: p.score, rank: rankFor(p.score).title, at: Date.now() });
-    saveBoard(board);
+  if (qualifies(activeBoard(), p.score)) {
+    const entry = { initials: cleanInitials(initials), score: p.score, rank: rankFor(p.score).title, at: Date.now() };
+    if (quickRun) {
+      visitorBoard = insertEntry(visitorBoard, entry);
+      saveBoard(visitorBoard, undefined, QUICK_KEY);
+    } else {
+      board = insertEntry(board, entry);
+      saveBoard(board);
+    }
     announce();
   }
   saved = true;
@@ -246,7 +268,8 @@ window.addEventListener('keydown', (e) => {
   if (k === 'm' || k === 'M') { sound.muted = !sound.muted; flash(sound.muted ? 'MUTED' : 'SOUND ON'); return; }
   if (VIEW) return;
   if (mode === 'attract') {
-    if (k === 'v' || k === 'V') startPlay(true);
+    if (k === 'v' || k === 'V') startPlay(true, false);
+    else if (k === 'q' || k === 'Q') startPlay(false, true);
     else startPlay(false);
     return;
   }
@@ -259,14 +282,14 @@ window.addEventListener('keydown', (e) => {
   if (mode === 'play' && (k === 'p' || k === 'P' || k === 'Escape')) { mode = 'paused'; return; }
   if (mode === 'paused' && (k === 'p' || k === 'P' || k === 'Escape' || k === 'Enter' || k === ' ')) { mode = 'play'; return; }
   if (mode === 'results') {
-    if (!versus && !saved && qualifies(board, game.players[0].score)) {
+    if (!versus && !saved && qualifies(activeBoard(), game.players[0].score)) {
       if (/^[a-zA-Z]$/.test(k) && initials.length < 3) initials += k.toUpperCase();
       else if (k === 'Backspace') initials = initials.slice(0, -1);
       else if (k === 'Enter') saveScore();
       return;
     }
     if (k === 's' || k === 'S') { downloadCard(); return; }
-    if (k === 'Enter' || k === ' ') { startPlay(versus); return; }
+    if (k === 'Enter' || k === ' ') { startPlay(versus, quickRun); return; }
     if (k === 'Escape') { startAttract(); return; }
     return;
   }
@@ -280,7 +303,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const r = canvas.getBoundingClientRect();
   const x = ((e.clientX - r.left) / r.width) * W;
   const y = ((e.clientY - r.top) / r.height) * H;
-  if (mode === 'attract') { startPlay(false); return; }
+  if (mode === 'attract') { startPlay(false, quickRun); return; }
   if (mode === 'paused') { mode = 'play'; return; }
   if (mode === 'play' && game.phase === 'loadout') {
     const idx = cardAt(x, y, game.offers[0]?.length ?? 0);
@@ -289,9 +312,9 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (mode === 'results') {
-    if (!versus && !saved && qualifies(board, game.players[0].score)) { if (!initials) initials = 'AAA'; saveScore(); return; }
+    if (!versus && !saved && qualifies(activeBoard(), game.players[0].score)) { if (!initials) initials = 'AAA'; saveScore(); return; }
     if (y > 560 && x < 420) downloadCard();
-    else startPlay(versus);
+    else startPlay(versus, quickRun);
     return;
   }
   if (mode === 'play' && !versus) {
@@ -350,7 +373,7 @@ function drawAttract(): void {
   ctx.globalAlpha = pulse;
   glowText(ctx, 'TAP OR PRESS ANY KEY TO PLAY', W / 2, 586, 50, COLORS.white);
   ctx.globalAlpha = 1;
-  glowText(ctx, 'V for two players', W / 2, 630, 24, 'rgba(160,230,255,0.7)', 'center', '600');
+  glowText(ctx, 'V for two players   ·   Q for a one-stage visitor run', W / 2, 630, 24, 'rgba(160,230,255,0.7)', 'center', '600');
   drawMiniBoard(W - 250, 40, 5);
 }
 
@@ -358,6 +381,12 @@ function drawMiniBoard(x: number, y: number, n: number): void {
   if (!board.length) return;
   glowText(ctx, 'TOP SCORES', x, y, 22, COLORS.yellow, 'left');
   board.slice(0, n).forEach((e, i) => glowText(ctx, `${i + 1}. ${e.initials}  ${e.score}`, x, y + 34 + i * 30, 22, COLORS.white, 'left', '600'));
+}
+
+/** Booth best on the board this run files to. */
+function bestOnBoard(): number {
+  const b = activeBoard();
+  return b.length ? b[0].score : 0;
 }
 
 function drawResults(): void {
@@ -380,7 +409,7 @@ function drawResults(): void {
   glowText(ctx, rank.title, W / 2, 96, 96, COLORS.orange);
   glowText(ctx, rank.blurb, W / 2, 160, 28, COLORS.white, 'center', '600');
   glowText(ctx, String(p.score), W / 2, 236, 88, COLORS.white);
-  glowText(ctx, `Stage ${p.stage + 1}/${STAGES.length}   Accuracy ${acc}%   Reads ${p.reads}   Parries ${p.parries}   Strikes ${p.strikes}`, W / 2, 296, 24, 'rgba(160,230,255,0.95)', 'center', '600');
+  glowText(ctx, `Stage ${p.stage + 1}/${game.stageCount}   Accuracy ${acc}%   Reads ${p.reads}   Parries ${p.parries}   Strikes ${p.strikes}`, W / 2, 296, 24, 'rgba(160,230,255,0.95)', 'center', '600');
   if (p.grades.length) glowText(ctx, `GRADES  ${p.grades.join(' ')}${p.bossHits >= 3 ? '   ·   BOSS BROKEN' : ''}`, W / 2, 326, 22, COLORS.yellow, 'center', '800');
   const upgradesTaken = p.upgrades;
   const kit = [
@@ -398,7 +427,7 @@ function drawResults(): void {
     glowText(ctx, `MISSIONS CLEARED ${game.missionLog.length}`, W / 2, 424, 20, COLORS.yellow, 'center', '700');
     game.missionLog.slice(-3).forEach((m, i) => glowText(ctx, `✓ ${m.text}`, W / 2, 446 + i * 18, 17, COLORS.green, 'center', '600'));
   }
-  const entering = !DEMO && !saved && qualifies(board, p.score);
+  const entering = !DEMO && !saved && qualifies(activeBoard(), p.score);
   if (entering) {
     const shown = (initials + '___').slice(0, 3).split('').join(' ');
     glowText(ctx, 'NEW HIGH SCORE: TYPE 3 LETTERS, ENTER', W / 2, 522, 28, COLORS.yellow);
@@ -411,6 +440,19 @@ function drawResults(): void {
     glowText(ctx, 'S saves a score card image', W / 2, 616, 20, 'rgba(160,230,255,0.7)', 'center', '600');
   }
   drawMiniBoard(40, 40, 10);
+  // The one-more-run hook: what the booth record is, and how far the next rank is.
+  const best = bestOnBoard();
+  const nextR = nextRankFor(p.score);
+  glowText(ctx, quickRun ? 'VISITOR RUN · ONE STAGE' : 'FULL RUN', W - 30, 96, 22, COLORS.cyan, 'right', '800');
+  glowText(ctx, 'BOOTH BEST', W - 30, 150, 20, COLORS.yellow, 'right', '700');
+  glowText(ctx, String(best), W - 30, 196, 44, COLORS.white, 'right');
+  if (best > 0 && p.score >= best) glowText(ctx, 'NEW BOOTH BEST', W - 30, 228, 20, COLORS.green, 'right', '800');
+  if (nextR) {
+    glowText(ctx, 'NEXT RANK', W - 30, 296, 20, COLORS.violet, 'right', '700');
+    glowText(ctx, `${nextR.title}  +${nextR.need}`, W - 30, 334, 26, COLORS.white, 'right', '700');
+  } else {
+    glowText(ctx, 'TOP RANK', W - 30, 310, 26, COLORS.violet, 'right', '800');
+  }
   glowText(ctx, `seed ${seedUsed}`, W - 20, H - 14, 16, 'rgba(160,230,255,0.4)', 'right', '600');
   drawParticlesOnly();
 }
@@ -433,15 +475,25 @@ function drawPaused(): void {
 
 function drawBoardView(): void {
   drawBackground(ctx, time);
-  glowText(ctx, 'LIVE LEADERBOARD', W / 2, 90, 90, COLORS.cyan);
-  if (!board.length) glowText(ctx, 'No scores yet. Be the first.', W / 2, 360, 48, COLORS.white, 'center', '600');
-  board.forEach((e, i) => {
-    const y = 190 + i * 50;
-    const col = i === 0 ? COLORS.yellow : COLORS.white;
-    glowText(ctx, String(i + 1).padStart(2, ' '), 330, y, 38, col, 'right');
-    glowText(ctx, e.initials, 400, y, 40, col, 'left');
-    glowText(ctx, e.rank, 600, y, 28, 'rgba(160,230,255,0.85)', 'left', '600');
-    glowText(ctx, String(e.score), 950, y, 40, col, 'right');
+  glowText(ctx, 'LIVE LEADERBOARD', W / 2, 84, 74, COLORS.cyan);
+  const cols: { title: string; list: Entry[]; x: number }[] = [
+    { title: 'FULL RUNS', list: board, x: 340 },
+    { title: 'VISITOR RUNS · ONE STAGE', list: visitorBoard, x: 940 },
+  ];
+  cols.forEach((c) => {
+    glowText(ctx, c.title, c.x, 156, 26, COLORS.yellow, 'center', '800');
+    if (!c.list.length) {
+      glowText(ctx, 'No scores yet.', c.x, 240, 24, 'rgba(160,230,255,0.7)', 'center', '600');
+      return;
+    }
+    c.list.slice(0, 8).forEach((e, i) => {
+      const y = 214 + i * 52;
+      const col = i === 0 ? COLORS.yellow : COLORS.white;
+      glowText(ctx, String(i + 1).padStart(2, ' '), c.x - 190, y, 34, col, 'right');
+      glowText(ctx, e.initials, c.x - 140, y, 36, col, 'left');
+      glowText(ctx, e.rank, c.x + 20, y, 24, 'rgba(160,230,255,0.85)', 'left', '600');
+      glowText(ctx, String(e.score), c.x + 190, y, 36, col, 'right');
+    });
   });
 }
 
@@ -522,7 +574,7 @@ function frame(now: number): void {
     const offers = game.offers[0] ?? [];
     drawLoadout(ctx, time, {
       stageIndex: game.stageIndex,
-      stageTotal: STAGES.length,
+      stageTotal: game.stageCount,
       stageName: STAGES[game.stageIndex].name,
       tagline: STAGES[game.stageIndex].tagline,
       coins: p.coins,
@@ -540,7 +592,7 @@ function frame(now: number): void {
       ghostScore,
       coins: game.players[0].coins,
       stageIndex: game.stageIndex,
-      stageTotal: STAGES.length,
+      stageTotal: game.stageCount,
       stageName: game.stageDef.name,
       missions: game.missionViews(),
       banner: banner ?? undefined,
@@ -561,8 +613,16 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 
-window.addEventListener('storage', (e) => { if (e.key === LB_KEY) board = loadBoard(); });
-try { new BroadcastChannel('htl').onmessage = () => { board = loadBoard(); }; } catch { /* optional */ }
+window.addEventListener('storage', (e) => {
+  if (e.key === LB_KEY) board = loadBoard();
+  else if (e.key === QUICK_KEY) visitorBoard = loadBoard(undefined, QUICK_KEY);
+});
+try {
+  new BroadcastChannel('htl').onmessage = () => {
+    board = loadBoard();
+    visitorBoard = loadBoard(undefined, QUICK_KEY);
+  };
+} catch { /* optional */ }
 window.addEventListener('blur', () => { if (mode === 'play' && game.phase !== 'loadout') mode = 'paused'; });
 if (KIOSK && document.documentElement.requestFullscreen) {
   window.addEventListener('pointerdown', () => { void document.documentElement.requestFullscreen().catch(() => undefined); }, { once: true });

@@ -49,6 +49,12 @@ export interface GameEvents {
 export interface GameOptions {
   /** Seconds the loadout screen waits before continuing on its own. */
   loadoutTime?: number;
+  /**
+   * Stages in this run. A visitor run is one stage, so a passer-by can play in about twenty five
+   * seconds; a full run is every stage. The waves are a prefix of the full plan, so the same seed
+   * always produces the same first stage either way.
+   */
+  stageCount?: number;
 }
 
 export function newPlayer(): PlayerState {
@@ -109,6 +115,8 @@ export class Game {
   /** What each player took at the current loadout (null = skipped). */
   picks: (UpgradeId | null)[] = [];
   readonly loadoutTime: number;
+  /** Stages this run plays before it ends (1 for a visitor run, all of them for a full run). */
+  readonly stageCount: number;
   results: WaveResult[] = [];
   private move: number[];
   private target: (number | null)[];
@@ -126,7 +134,8 @@ export class Game {
 
   constructor(seed: number, playerCount = 1, events: GameEvents = {}, opts: GameOptions = {}) {
     this.plan = buildPlan(seed);
-    this.waves = flatWaves(this.plan);
+    this.stageCount = Math.max(1, Math.min(STAGES.length, Math.floor(opts.stageCount ?? STAGES.length)));
+    this.waves = flatWaves(this.plan).slice(0, this.stageCount * WAVES_PER_HEAT);
     this.players = Array.from({ length: playerCount }, newPlayer);
     this.stats = this.players.map(() => newStats());
     this.missions = this.players.map((_, i) => rollMissions(new Rng(missionSeed(seed, 0, i)), 0));
@@ -151,7 +160,7 @@ export class Game {
 
   get stageIndex(): number {
     const s = Math.floor(this.index / WAVES_PER_HEAT);
-    return Math.max(0, Math.min(STAGES.length - 1, s));
+    return Math.max(0, Math.min(this.stageCount - 1, s));
   }
 
   get stageDef() {
@@ -462,7 +471,7 @@ export class Game {
       p.focus = Math.min(this.maxFocusOf(i), p.focus + 1);
     });
     this.events.onStageClear?.(stage, grades);
-    const more = stage < STAGES.length - 1 && this.players.some((p) => p.alive);
+    const more = stage < this.stageCount - 1 && this.players.some((p) => p.alive);
     if (!more) {
       this.finish();
       return;
@@ -519,10 +528,24 @@ export interface RankInfo {
   blurb: string;
 }
 
+/** The rank ladder, highest first. One table, so the rank and the "next rank" line cannot drift. */
+const RANKS: { at: number; title: string; blurb: string }[] = [
+  { at: 14000, title: 'ORACLE', blurb: 'You broke the last stand.' },
+  { at: 9500, title: 'HEAD COACH', blurb: 'Every call landed.' },
+  { at: 6000, title: 'ANALYST', blurb: 'Sharp reads under pressure.' },
+  { at: 2800, title: 'SCOUT', blurb: 'You are starting to see the tells.' },
+  { at: 0, title: 'ROOKIE', blurb: 'Watch the smoke. Trust the pips.' },
+];
+
 export function rankFor(score: number): RankInfo {
-  if (score >= 14000) return { title: 'ORACLE', blurb: 'You broke the last stand.' };
-  if (score >= 9500) return { title: 'HEAD COACH', blurb: 'Every call landed.' };
-  if (score >= 6000) return { title: 'ANALYST', blurb: 'Sharp reads under pressure.' };
-  if (score >= 2800) return { title: 'SCOUT', blurb: 'You are starting to see the tells.' };
-  return { title: 'ROOKIE', blurb: 'Watch the smoke. Trust the pips.' };
+  const r = RANKS.find((x) => score >= x.at) ?? RANKS[RANKS.length - 1];
+  return { title: r.title, blurb: r.blurb };
+}
+
+/** Points to the next rank, or null at the top of the ladder. Drives the "one more run" line. */
+export function nextRankFor(score: number): { title: string; need: number } | null {
+  for (let i = RANKS.length - 1; i >= 0; i--) {
+    if (score < RANKS[i].at) return { title: RANKS[i].title, need: RANKS[i].at - score };
+  }
+  return null;
 }

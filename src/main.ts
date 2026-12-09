@@ -415,14 +415,15 @@ function drawAttract(): void {
   ctx.globalAlpha = 1;
   glowText(ctx, '6 stages, a boss, about two and a half minutes', W / 2, 580, 22, 'rgba(160,230,255,0.55)', 'center', '600');
   glowText(ctx, 'V two players   ·   Q one-stage visitor run', W / 2, 616, 18, 'rgba(160,230,255,0.38)', 'center', '600');
-  // A fresh browser has no scores yet; the screen stays clean rather than inventing a target.
-  if (board.length) drawMiniBoard(W - 250, 40, 5);
+  // The board sits in the lower right, clear of the title, so a passer-by sees a score to beat.
+  // A fresh browser has none yet; the screen stays clean rather than inventing a target.
+  if (board.length) drawMiniBoard(W - 44, 392, 5, 'right');
 }
 
-function drawMiniBoard(x: number, y: number, n: number): void {
+function drawMiniBoard(x: number, y: number, n: number, align: CanvasTextAlign = 'left'): void {
   if (!board.length) return;
-  glowText(ctx, 'TOP SCORES', x, y, 22, COLORS.yellow, 'left');
-  board.slice(0, n).forEach((e, i) => glowText(ctx, `${i + 1}. ${e.initials}  ${e.score}`, x, y + 34 + i * 30, 22, COLORS.white, 'left', '600'));
+  glowText(ctx, 'TOP SCORES', x, y, 22, COLORS.yellow, align);
+  board.slice(0, n).forEach((e, i) => glowText(ctx, `${i + 1}. ${e.initials}  ${e.score}`, x, y + 34 + i * 30, 22, COLORS.white, align, '600'));
 }
 
 /** Booth best on the board this run files to. */

@@ -166,6 +166,9 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
           // The answer, in one line: a booth player gets one run, so the loss has to teach.
           const hint = missHint(w);
           countHint(missCounts, hint);
+          fx.replayAge = 0;
+          fx.replayLane = hint.lane;
+          fx.replayKind = hint.kind;
           if (!attract) fx.popups.push({ x: 640, y: 430, text: hint.text, color: COLORS.white, life: 2.2 });
           if (!attract || DEMO_AUDIO) sound.bad();
         }

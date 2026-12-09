@@ -1,3 +1,9 @@
+# v3.14: a lost wave replays the tell that was true
+
+- Losing a wave now draws the true tell again, in its own lane, for two seconds, dimmed: the smoke puff and its dashed ring, the three pips on a split, chevrons on a sidestep, the flash on a rush, the plate ring on a boss, labelled "THE TELL WAS HERE". The answer line names it, the replay shows it. A player who never noticed the puff now sees where it was, in the lane it was in.
+- The replay lives on `Fx` (`replayAge`, `replayLane`, `replayKind`), set from the same `missHint` the answer line and the tally use, so all three always agree.
+- Not covered by a test: the drawing is visual. `src/sim/hints.test.ts` covers which tell and which lane the replay is asked for; the pixels were checked on the live build.
+
 # v3.13.2: a phone in portrait gets told to turn, not a strip of game
 
 - On a real 390x844 phone viewport the game rendered as a 390x219 strip between two black bands: the canvas keeps its 16:9 ratio, so a tall phone cannot fill it. Judges do open these on phones, and a strip reads as a broken page.

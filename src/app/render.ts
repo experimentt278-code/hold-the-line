@@ -1,6 +1,7 @@
 import { noiseAt, landLane } from '../sim/plan';
 import { COUNTDOWN, laneOf, type Game } from '../sim/game';
 import type { Lane, MissionView, Wave } from '../sim/types';
+import type { TellKind } from '../sim/hints';
 import type { UpgradeDef } from '../sim/upgrades';
 
 export const W = 1280;
@@ -27,9 +28,13 @@ export interface Fx {
   hitFlash: number;
   shiftAge: number;
   strikeAge: number;
+  /** A ghost of the tell that was true on the last lost wave, so the miss shows what was missed. */
+  replayAge: number;
+  replayLane: Lane;
+  replayKind: TellKind | null;
 }
 
-export const newFx = (): Fx => ({ particles: [], popups: [], shake: 0, smokeAge: 99, flashAge: 99, pingAge: 99, landAge: 99, confetti: 0, hitFlash: 0, shiftAge: 99, strikeAge: 99 });
+export const newFx = (): Fx => ({ particles: [], popups: [], shake: 0, smokeAge: 99, flashAge: 99, pingAge: 99, landAge: 99, confetti: 0, hitFlash: 0, shiftAge: 99, strikeAge: 99, replayAge: 99, replayLane: 1, replayKind: null });
 
 export const COLORS = { bg: '#060b1a', navy: '#0b1633', cyan: '#37e6ff', cyanDim: '#1b6f84', orange: '#ff8a2a', white: '#eaf6ff', yellow: '#ffd23f', red: '#ff4d6d', green: '#5dffa8', violet: '#c9b6ff' };
 
@@ -221,6 +226,63 @@ function drawLanes(ctx: CanvasRenderingContext2D, game: Game, time: number): voi
       }
     }
   }
+}
+
+/** After a lost wave, the true tell is drawn again in its own lane for two seconds, dimmed. */
+function drawTellReplay(ctx: CanvasRenderingContext2D, fx: Fx): void {
+  if (fx.replayKind === null || fx.replayAge > 2.2) return;
+  const x = LANE_X[fx.replayLane];
+  const fade = Math.max(0, 1 - fx.replayAge / 2.2);
+  const y = TOP + 210;
+  ctx.save();
+  ctx.globalAlpha = 0.6 * fade;
+  if (fx.replayKind === 'smoke' || fx.replayKind === 'pips' || fx.replayKind === 'boss') {
+    for (let k = 0; k < 6; k++) {
+      ctx.fillStyle = k % 2 ? '#b8c7d9' : '#8aa0b8';
+      ctx.beginPath();
+      ctx.arc(x + Math.sin(k * 1.9) * 44, y + Math.cos(k * 2.1) * 34, 22 + (k % 3) * 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  if (fx.replayKind === 'pips') {
+    for (let i = 0; i < 3; i++) {
+      ctx.save();
+      ctx.translate(x - 40 + i * 40, TOP + 28);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = COLORS.orange;
+      ctx.fillRect(-8, -8, 16, 16);
+      ctx.restore();
+    }
+  }
+  if (fx.replayKind === 'sidestep') {
+    ctx.fillStyle = COLORS.violet;
+    for (let i = 0; i < 3; i++) {
+      const cy = y - 46 + i * 34;
+      ctx.beginPath();
+      ctx.moveTo(x - 26, cy - 12);
+      ctx.lineTo(x + 26, cy);
+      ctx.lineTo(x - 26, cy + 12);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  if (fx.replayKind === 'rush') {
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(x, y, 52, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = COLORS.white;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.arc(x, y, 84, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  ctx.globalAlpha = fade;
+  glowText(ctx, 'THE TELL WAS HERE', x, y + 118, 22, 'rgba(234,246,255,0.9)', 'center', '700');
+  ctx.globalAlpha = 1;
 }
 
 function drawTells(ctx: CanvasRenderingContext2D, game: Game, fx: Fx, time: number): void {
@@ -556,6 +618,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, ghost: Game 
   drawLanes(ctx, game, time);
   if (opts.bossHits !== undefined && game.wave?.type === 'boss') drawBossBar(ctx, opts.bossHits, time, opts.bossName ?? 'LAST STAND');
   drawTells(ctx, game, fx, time);
+  drawTellReplay(ctx, fx);
   if (opts.versus) {
     drawCore(ctx, 640 - 90, game.players[0].hits, game.maxHitsOf(0), time, fx, 'P1 CORE');
     drawCore(ctx, 640 + 90, game.players[1].hits, game.maxHitsOf(1), time, fx, 'P2 CORE');

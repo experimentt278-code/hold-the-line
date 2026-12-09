@@ -1,3 +1,9 @@
+# v3.17.1: the submission page's numbers, measured rather than inferred
+
+- An accuracy pass on the project description, done properly: every figure checked against the build instead of against the previous version of the page.
+- `70 tests` became `87 tests over the simulation`. `about eighty seconds` for the bot's run became `about two minutes`: a demo run of seed 63 measured 119.6 s end to end from page load to the results screen. A run for a person stays `about two and a half minutes`, which is the plan's own length with every loadout played out (145.6 s), and the page's old `about two minutes` was short. The visitor run went from `twenty five seconds` to `twenty seconds`: measured 18 s of play after the page settles.
+- The first pass at this got two of those wrong in the other direction, because I reasoned from the plan instead of watching the clock: I claimed the eighty-second figure was stale by computing 119.6 s, then "confirmed" it with a polling loop that reported a false positive at 92 s. The real measurement is a promise inside the page that resolves when the run ends, and it says 119.6 s. The same method says the visitor run is 18 s, not the thirty seconds the first pass wrote. Both corrected here, and the page re-verified signed out.
+
 # v3.17: the first wave makes you move
 
 - A first-timer starts in MID, and 104 of 300 seeds opened with the first wave landing in MID: they won the first wave by standing still and learned nothing about the only verb the game has. The first wave now never lands in MID, so the first win is earned by moving.

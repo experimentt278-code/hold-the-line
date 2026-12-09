@@ -56,6 +56,23 @@ function fit(): void {
   canvas.style.height = `${Math.floor(H * s)}px`;
 }
 window.addEventListener('resize', fit);
+
+/**
+ * Portrait phones get a strip of game between two black bands. Rather than pretend that is fine,
+ * say it once and offer a way in anyway, so a judge on a phone is never stuck at a dead screen.
+ */
+const rotatePlay = document.getElementById('rotate-play');
+if (rotatePlay) {
+  rotatePlay.addEventListener('click', () => {
+    document.body.classList.add('rotate-dismissed');
+    fit();
+  });
+}
+function updateOrientation(): void {
+  document.body.classList.toggle('portrait', window.innerHeight > window.innerWidth * 1.05);
+}
+window.addEventListener('orientationchange', updateOrientation);
+updateOrientation();
 window.addEventListener('load', fit);
 if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) new ResizeObserver(fit).observe(canvas.parentElement);
 fit();

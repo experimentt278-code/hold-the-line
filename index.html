@@ -10,10 +10,34 @@
     body { display: flex; align-items: center; justify-content: center; }
     canvas { display: block; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
     body.kiosk, body.kiosk canvas { cursor: none; }
+    /* A 16:9 game on a tall phone is a strip with black bands. Say so, and offer a way in anyway. */
+    #rotate {
+      display: none; position: fixed; inset: 0; z-index: 10;
+      flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+      background: #060b1a; color: #eaf6ff; text-align: center; padding: 28px;
+      font: 700 24px/1.35 "Segoe UI", system-ui, sans-serif;
+    }
+    body.portrait:not(.rotate-dismissed) #rotate { display: flex; }
+    #rotate .phone {
+      width: 46px; height: 78px; border: 3px solid #37e6ff; border-radius: 10px;
+      transform: rotate(90deg); box-shadow: 0 0 18px rgba(55,230,255,0.35);
+    }
+    #rotate .sub { font-weight: 600; font-size: 16px; color: rgba(160,230,255,0.85); max-width: 300px; }
+    #rotate button {
+      margin-top: 6px; padding: 12px 18px; border-radius: 10px; cursor: pointer;
+      border: 2px solid rgba(55,230,255,0.6); background: transparent; color: #9fdcff;
+      font: 700 15px/1 "Segoe UI", system-ui, sans-serif;
+    }
   </style>
 </head>
 <body>
   <canvas id="game" tabindex="0" aria-label="Hold the Line game"></canvas>
+  <div id="rotate" role="status">
+    <div class="phone" aria-hidden="true"></div>
+    <div>TURN YOUR PHONE SIDEWAYS</div>
+    <div class="sub">Hold the Line is a wide game: three lanes, one Core. It needs the room.</div>
+    <button id="rotate-play" type="button">PLAY IN A TALL WINDOW ANYWAY</button>
+  </div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

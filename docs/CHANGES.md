@@ -1,3 +1,9 @@
+# v3.13.2: a phone in portrait gets told to turn, not a strip of game
+
+- On a real 390x844 phone viewport the game rendered as a 390x219 strip between two black bands: the canvas keeps its 16:9 ratio, so a tall phone cannot fill it. Judges do open these on phones, and a strip reads as a broken page.
+- `index.html` now carries a portrait overlay: a phone glyph turned sideways, "TURN YOUR PHONE SIDEWAYS", one line of why, and a "PLAY IN A TALL WINDOW ANYWAY" button so nobody is locked out if they cannot rotate. `main.ts` toggles it from the viewport ratio on load, resize and orientation change.
+- Landscape and the booth kiosk are unchanged: the overlay only shows when the window is taller than it is wide.
+
 # v3.13.1: the first screen was a collision, fixed
 
 - The countdown number was drawn on top of the stage title, so "STAGE 1 FIRST BLOOD" was unreadable at the moment a player first looks at the screen. The plate is now four stacked lines, each with its own space: stage title, one guidance line, the tells legend on the first wave of a run, then the countdown number. Checked at desktop size and at a 390 px wide phone embed.

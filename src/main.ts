@@ -241,9 +241,8 @@ function finishRun(): void {
   idle = 0;
   initials = '';
   saved = false;
-  // A demo run is the bot's run, so it is filed under the bot's own initials: the scorecard shows a
-  // working leaderboard without inventing a human player.
-  if (DEMO && !versus && qualifies(activeBoard(), game.players[0].score)) { initials = 'BOT'; saveScore(); }
+  // A demo run is the bot's run, and it never touches the board: a list of BOT scores would read as
+  // invented players on a judge's screen. The results screen still shows what the coach scored.
   if (!versus && ghostScore !== null && game.players[0].score > ghostScore) {
     beatCoach = true;
     confetti(fx);

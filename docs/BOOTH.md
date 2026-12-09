@@ -10,7 +10,7 @@ One page for whoever is standing next to the machine at the event.
 
 ## The two ways to play
 
-- **Visitor run (Q on the attract screen):** one stage, three waves, about twenty five seconds. Use this when there is a queue or someone is only half interested. Visitor scores go on their own board.
+- **Visitor run (Q on the attract screen):** one stage, three waves, about twenty seconds. Use this when there is a queue or someone is only half interested. Visitor scores go on their own board.
 - **Full run (tap or any other key):** six stages, about two and a half minutes, ends with a three-phase boss. Use this when someone wants to sit down and chase the board.
 
 ## Controls to say out loud

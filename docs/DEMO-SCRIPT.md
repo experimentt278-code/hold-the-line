@@ -29,8 +29,8 @@ from its start to its start plus its audio duration. Captions sit in the bottom 
 pips and the core; the loadout line uses a raised style so it does not cover the buy prompt.
 
 A run is about one minute fifty-five with the between-stage loadouts played out (76.2 s of waves and
-rests plus six 6.5 s loadouts). The self-play bot finishes in about 86 s because it skips most
-loadouts, which is why the narration says "under two minutes" and not two and a half.
+rests plus the 6.5 s loadouts). The self-play bot finishes in about 120 s because it skips most
+loadouts, which is why the narration says "about two minutes" and not two and a half.
 
 ## Starting a take at a later stage
 

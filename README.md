@@ -8,7 +8,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3 (Event 
 
 - Solo: tap or press any key on the attract screen.
 - Two players on one screen: press **V** on the attract screen (P1 A/D, P2 arrows).
-- Visitor run: press **Q** on the attract screen (or open `?mode=visitor`) for one stage, about twenty five seconds. A passer-by gets a whole game; visitor scores keep their own board so they never mix with full runs.
+- Visitor run: press **Q** on the attract screen (or open `?mode=visitor`) for one stage, about twenty seconds. A passer-by gets a whole game; visitor scores keep their own board so they never mix with full runs.
 - Controls: **A / D** or **arrow keys** (hold to slide), tap a lane on touch screens, or a gamepad stick or d-pad. **SPACE** strikes or parries. **P** or **Esc** pauses, **M** mutes.
 - Between stages: **1 / 2 / 3** buys an upgrade, **Enter** skips. The screen moves on by itself after 6.5 seconds.
 - Press **S** on the results screen to save a score card image.
@@ -34,7 +34,7 @@ Lose a wave and the game names the answer on screen for two seconds, and draws a
 
 ## Stages
 
-Six stages, three waves each. A run is at most about two minutes thirty with the six loadouts played out (a test keeps it under three minutes for several seeds); a clean run ends sooner, because a correct read resolves a wave early. The self-play bot's perfect run finishes in about eighty seconds.
+Six stages, three waves each. A run is at most about two and a half minutes with every loadout played out (a test keeps it under three minutes for several seeds). The self-play bot skips most of the loadouts, so a full bot run measures about two minutes; a person playing it out gets the full two and a half.
 
 | Stage | Name | What changes |
 | --- | --- | --- |

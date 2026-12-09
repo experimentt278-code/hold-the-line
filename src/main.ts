@@ -3,6 +3,7 @@ import { Bot, simulateBotRun } from './sim/bot';
 import { hashSeed } from './sim/rng';
 import { STAGES } from './sim/plan';
 import { MODIFIER_TEXT } from './sim/types';
+import { countHint, hintSummary, missHint, type HintCounts } from './sim/hints';
 import { priceOf, upgradeLevel } from './sim/upgrades';
 import type { Lane } from './sim/types';
 import { Sound } from './app/audio';
@@ -88,6 +89,8 @@ let saved = false;
 let seedUsed = 1;
 let runCount = 0;
 let beatCoach = false;
+/** What beat this run, per tell. Shown on the results screen so a single run teaches the rules. */
+let missCounts: HintCounts = {};
 let toast = '';
 let toastLife = 0;
 let banner: { title: string; sub: string; age: number } | null = null;
@@ -140,6 +143,10 @@ function makeGame(seed: number, players: number, attract: boolean): Game {
           fx.hitFlash = 1;
           burst(fx, 640, 620, COLORS.red, 30, 320);
           fx.popups.push({ x: 640, y: 560, text: 'CORE HIT', color: COLORS.red, life: 1.2 });
+          // The answer, in one line: a booth player gets one run, so the loss has to teach.
+          const hint = missHint(w);
+          countHint(missCounts, hint);
+          if (!attract) fx.popups.push({ x: 640, y: 596, text: hint.text, color: COLORS.white, life: 1.9 });
           if (!attract || DEMO_AUDIO) sound.bad();
         }
       }
@@ -168,6 +175,7 @@ function startPlay(vs: boolean, quick: boolean = quickRun): void {
   saved = false;
   initials = '';
   beatCoach = false;
+  missCounts = {};
   lastStage = 0;
   ghost = null; ghostBot = null; ghostScore = null;
   if (!vs) {
@@ -440,6 +448,8 @@ function drawResults(): void {
     glowText(ctx, 'S saves a score card image', W / 2, 616, 20, 'rgba(160,230,255,0.7)', 'center', '600');
   }
   drawMiniBoard(40, 40, 10);
+  const beatenBy = hintSummary(missCounts);
+  if (beatenBy) glowText(ctx, beatenBy, 40, 650, 20, COLORS.orange, 'left', '700');
   // The one-more-run hook: what the booth record is, and how far the next rank is.
   const best = bestOnBoard();
   const nextR = nextRankFor(p.score);

@@ -1,3 +1,11 @@
+# v3.11: a lost wave names the answer, and the results screen adds it up
+
+- A lost wave now prints the tell that was true, above the CORE HIT line, for two seconds: `SMOKE: MID`, `PIPS: LEFT`, `SIDESTEP: RIGHT`, `RUSH: MID`, `BOSS: LEFT`. A booth player gets one run, so a loss has to teach something; before this, the screen only said CORE HIT.
+- The results screen adds them up: `BEATEN BY  SIDESTEP x2  ·  SMOKE x1`, biggest cause first, at most two named. That is the line that tells a player what to change on the next run.
+- `src/sim/hints.ts` decides which tell carried the truth, as a pure function: a boss phase and a rush override the ordinary tells, a split with two smokes is settled by the pips, and a flanker is named by the lane it moved to, not the lane it started in.
+- 8 new tests in `src/sim/hints.test.ts` (78 in 11 files): one per wave type, a sweep over a real plan asserting every wave maps to a lane and a tell and that the plan actually contains smoke, pips, sidestep and boss waves, and the summary ordering and truncation.
+- `docs/EVIDENCE.md` had drifted to 70 tests in 10 files; corrected, with a new row for how to check this feature.
+
 # v3.10.2: docs say what is measured, and what the tools actually did
 
 - `docs/METHODOLOGY.md` carried balance numbers from an older engine: 200 seeds, medians ~1,750/6,300/7,300, rank cut-offs 1,500/3,000/4,500/6,000, coach at skill 0.4. The current golden file and code say otherwise: 280 runs (7 skills x 40 seeds), medians 4,847 to 21,362, cut-offs 2,800/6,000/9,500/14,000, coach at 0.25. The page now states the measured numbers.

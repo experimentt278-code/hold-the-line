@@ -21,6 +21,8 @@ One page for whoever is standing next to the machine at the event.
 
 The one line that teaches the game: smoke means the real lane, the buy pips mean how heavy the push is, and ripples are noise.
 
+When someone loses a wave, the game writes the answer on screen for two seconds (`SMOKE: LEFT`, `SIDESTEP: RIGHT`) and the results screen adds up what beat them. Point at that line instead of explaining: it is the same words every time, and it is what makes the second run better than the first.
+
 ## Between players
 
 Nothing. The attract screen comes back on its own, and a new run starts on any key or tap.

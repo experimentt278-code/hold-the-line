@@ -1,3 +1,10 @@
+# v3.16: the boss fight tells its own story on the results screen
+
+- A run that reached the last stage now reports the boss in the right column: which of the two bosses the seed rolled (`BOSS · LAST STAND` or `BOSS · GAUNTLET`), how far it got (`ALL THREE PHASES BROKEN`, `BROKE 2 OF 3`, `NO PHASES BROKEN`), and, when it fell short, the phase that stopped it and what that phase asked for (`PHASE 3 WAS TWO SMOKES AND ARMOUR`). A run that died before the last stage shows nothing.
+- The phase names come from the same place the plan does: LAST STAND is a push, two smokes, a sidestep; THE GAUNTLET is a rush with almost no warning, an early sidestep, then two smokes behind armour. So the line a player reads is the thing that actually beat them.
+- `bossStory` in `src/sim/bossstory.ts` is pure and tested in `src/sim/bossstory.test.ts` (6 tests): no boss before the last stage, both boss names, all three counts, the clamp, and a check that the name matches what `buildPlan` rolled for four seeds.
+- Two cleanups that came from looking at the screen rather than the code: the `· BOSS BROKEN` suffix came off the grades line, since the boss block now says it better and the screen was claiming it three times; and the left-hand score list on a visitor run was showing the full-run board, because `drawMiniBoard` read `board` instead of the board the run files to.
+
 # v3.15: the title screen rebuilt for the two-metre test
 
 - The attract screen was nine lines of text at eight sizes, and the two loudest were the game's name and the instruction, which left a passer-by nothing to land on. It is now three tiers: the name, then one row of three verbs (READ / MOVE / STRIKE) with a short line each, then one plate that says `PRESS ANY KEY OR TAP` and is the only thing on the screen shaped like a button.

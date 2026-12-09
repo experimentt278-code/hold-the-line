@@ -75,7 +75,7 @@ Correct hold +100, early read +50, clutch rotation +40, parry +120, strike break
 
 ```
 npm ci
-npm test        # vitest: 81 tests across sim, v3 mechanics, visitor runs, missions, upgrades, stages, balance, leaderboard
+npm test        # vitest: 87 tests across sim, v3 mechanics, visitor runs, missions, upgrades, stages, balance, leaderboard, boss story
 npm run build   # tsc --noEmit && vite build
 npx vite preview
 ```

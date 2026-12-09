@@ -13,7 +13,7 @@ A booth game must be understood in five seconds, be fair, and be fun to watch fr
 The same seed always gives the same plan and the same result for the same inputs. That is what makes `?seed=` demos and the unit tests reliable.
 
 ## Balance
-The bot was run across 200 seeds at skill levels 0 to 1 (an ad hoc script, plus `src/sim/balance.test.ts` which keeps the ordering guessing < coach < skilled) to place the rank thresholds. A guessing bot scores a median of about 1,750, a skilled bot about 6,300, a perfect run about 7,300. Rank cut-offs sit at 1,500 / 3,000 / 4,500 / 6,000. The Ghost Coach plays at skill 0.4 (median about 3,400) so a good human can beat it. These numbers come from simulation, not from human playtests. Human playtesting is still needed and the thresholds are easy to change in `rankFor`.
+The bot was run across 280 seeded runs (7 skill levels x 40 seeds) by `npm run export:golden`, plus `src/sim/balance.test.ts`, which keeps the ordering guessing < coach < skilled. Medians run from 4,847 at skill 0 to 21,362 at skill 1, so a perfect run scores roughly four times a guessing run. Rank cut-offs sit at 2,800 / 6,000 / 9,500 / 14,000, which is inside that measured spread rather than above it. The Ghost Coach plays at skill 0.25, so a good human can beat it. These numbers come from simulation, not from human playtests. Human playtesting is still needed, and the thresholds are easy to change in `rankFor`.
 
 ## Booth and accessibility choices
 - 1280x720 logical canvas scaled to fit, large type, high contrast.

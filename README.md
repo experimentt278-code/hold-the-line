@@ -30,7 +30,7 @@ Every tell has a shape as well as a colour, so the game does not rely on colour 
 
 The first wave of every run is a clean read: one honest smoke, no fake, nine seconds of runway, and the pips agree with the smoke. The first countdown names the three tells, so the first wave is never the first time a player hears the words.
 
-Lose a wave and the game names the answer on screen for two seconds (`SIDESTEP: RIGHT`, `PIPS: MID`), and the tally of what beat you shows on the between-stage screen and again at the end (`BEATEN BY  SIDESTEP x2`), with the tip for the top cause. A booth player gets one run, so the run has to teach while it punishes.
+Lose a wave and the game names the answer on screen for two seconds, and draws a ghost of the true tell back in its own lane (`THE TELL WAS HERE`), so a miss shows the thing that was missed (`SIDESTEP: RIGHT`, `PIPS: MID`), and the tally of what beat you shows on the between-stage screen and again at the end (`BEATEN BY  SIDESTEP x2`), with the tip for the top cause. A booth player gets one run, so the run has to teach while it punishes.
 
 ## Stages
 

@@ -14,7 +14,9 @@ workflow: what I handed the tool, what I checked afterwards, and what I kept for
   1. Extra unit tests: `src/sim/extra.test.ts` (determinism with the same seed and scripted inputs, plan
      shape for seeds 1 to 50, wave timing limits, a no-input run finishing). Junie wrote the file, ran
      `vitest` and `tsc`, and reported green.
-  2. The GitHub Pages deploy workflow `.github/workflows/deploy.yml`. Junie produced a working draft.
+  2. The GitHub Pages deploy workflow `.github/workflows/deploy.yml`. Junie produced a working draft. It was
+     later dropped (`ddf7a3c`): the project token cannot push workflow files, so the page is served from a
+     built `gh-pages` branch instead. The draft is history, not part of the current build.
 
 ## The loop
 - Junie gets work that a test can settle. A task ends with a suite result, not with an opinion, and the
@@ -42,10 +44,16 @@ identical replays of the same seed. It prints PASS/FAIL per invariant and exits 
 Its first run failed, and the failure was useful: I had written the invariant as `correct <= reads`, but
 `reads` counts only early reads inside the grace window, so the true order is `reads <= correct <=
 waves`. The engine was right and the test was wrong. The check is now stated correctly in both the
-Kotlin lab and the docs. Last run: 14/14 pass, exit 0, medians 5,033 to 24,407 across seven bot skill
-levels.
+Kotlin lab and the docs. Its recorded run was 14/14 pass, exit 0; the golden file was regenerated after
+that (`e958c5c`), and the current medians are 4,847 to 21,362 across seven bot skill levels. Re-running the
+lab against the new golden needs `kotlinc`, which the machine that writes this does not have.
 
 This is verification evidence, not a claim about which JetBrains tool wrote what.
+
+One thing that did not work: attempts to give the same CLI a fresh bounded task later on produced nothing.
+It authenticates against a Google key, but on `gemini-3.1-pro-preview` and `gemini-3-flash-preview` it spent
+minutes in "sending LLM request" without issuing a tool call, twice, so there is no diff to show. The two
+contributions above are from the earlier, working runs.
 
 What this does not claim: no IDE, no Qodana run yet, and Junie was not used for the Kotlin file.
 `docs/TOOLING.md` is the full, plain-language account.

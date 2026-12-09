@@ -9,19 +9,21 @@ Hold the Line is a TypeScript, canvas-2D booth game with no runtime dependencies
 
 | Tool | Role | Evidence in the repo |
 | --- | --- | --- |
-| JetBrains Junie CLI (headless, Gemini-backed) | Bounded, verifiable edits only: the extra determinism test file and a draft of the Pages deploy workflow, both reviewed and corrected by hand | `.junie/guidelines.md`, `AI_SHOWCASE.md`, commits `7d5fac1`, `0b4c5bd` |
+| JetBrains Junie CLI (headless, Gemini-backed) | Bounded, verifiable edits only: the extra determinism test file and a draft of the Pages deploy workflow, both reviewed and corrected by hand | `.junie/guidelines.md`, `src/sim/extra.test.ts`, `AI_SHOWCASE.md` |
 | TypeScript 5 (strict) | The whole game and simulation | `tsconfig.json`, `npx tsc --noEmit` in CI |
 | Vite | Dev server and single-page build | `vite.config.ts`, `npm run build` |
 | Vitest | 70 tests: determinism, scoring, strikes, parries, wave types, boss, missions, upgrades, balance, leaderboard | `src/**/*.test.ts` |
-| GitHub Actions | Test, build and deploy on every push | `.github/workflows/deploy.yml` |
+| GitHub Pages | Serves the built game at the public URL. The hosted-Actions deploy was dropped in `ddf7a3c`: the project token has no workflow scope, so the page is a built `gh-pages` branch pushed from the machine that builds it | `ddf7a3c`, `vite.config.ts` |
 | Kotlin 2.1 / JVM 11 | Independent balance lab: re-reads the exported golden runs and re-asserts 14 invariants in a second language | `tools/balancelab/BalanceLab.kt`, `docs/balance-golden.json` |
 
 ## What Junie was good at, and where it was not
 Junie is strong on small tasks with a hard success test: "write this test file, run vitest and tsc, report". It is weak on game feel, which needs a human or an agent looking at screenshots and iterating on numbers. The first attempt to have it write the simulation from a spec was dropped: the small model's output was not good enough for the core engine, and it once reported "all tests passed" before making a change. Every Junie result was re-verified by running the tests.
 
+One more thing, because a write-up that only lists wins is worth less: the two Junie contributions above were made early. Later attempts to get the same CLI to do a fresh bounded task did not produce anything. It installs from npm and authenticates against a Google key, but on two models (`gemini-3.1-pro-preview`, `gemini-3-flash-preview`) it sat in "sending LLM request" for minutes without issuing a single tool call, twice, so there is no diff to show for it. That is the tool being unresponsive on the day, not a claim about its ceiling; the earlier runs did real work.
+
 ## Verification discipline
 - The simulation is deterministic, so every test asserts exact behaviour rather than ranges where it matters.
-- Balance is measured, not guessed: a bot with a skill knob plays 40 to 60 seeds per configuration and the median is compared across skill levels (a skilled bot must beat a coach bot, which must beat a guessing bot).
+- Balance is measured, not guessed: a bot with a skill knob plays 40 seeds at each of 7 skill levels (280 runs) and the medians are compared across skill levels: 4,847 at skill 0 rising to 21,362 at skill 1, with a coach bot at 0.25 in between.
 - Session length is a test, not a hope: a full run must stay under 180 seconds.
 - Every visual claim in the docs was checked by screenshotting the running build and reading the image, not by trusting the code.
 

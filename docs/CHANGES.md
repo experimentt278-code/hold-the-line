@@ -1,3 +1,10 @@
+# v3.10.2: docs say what is measured, and what the tools actually did
+
+- `docs/METHODOLOGY.md` carried balance numbers from an older engine: 200 seeds, medians ~1,750/6,300/7,300, rank cut-offs 1,500/3,000/4,500/6,000, coach at skill 0.4. The current golden file and code say otherwise: 280 runs (7 skills x 40 seeds), medians 4,847 to 21,362, cut-offs 2,800/6,000/9,500/14,000, coach at 0.25. The page now states the measured numbers.
+- `docs/TOOLING.md`: the GitHub Actions row was stale (that deploy was dropped in `ddf7a3c`); it now describes the `gh-pages` branch that actually serves the page. The Junie row cites the files it produced instead of the initial commit. Balance bullet says 40 seeds per skill level, with the real medians.
+- `AI_SHOWCASE.md`: medians corrected to the regenerated golden, the dropped deploy draft is labelled as history, and a failed late CLI attempt is recorded plainly.
+- README: the bot's perfect run is "about eighty seconds" (measured 75-84 s across five seeds), matching the submission page.
+
 # v3.10: visitor run, booth-best line, two-column board
 
 - `GameOptions.stageCount`: a run can play a prefix of the plan, so a visitor run is stage 1 only (three waves, about 25 s) and a full run is unchanged. The visitor waves are the same prefix the seed already produces, so the same seed still replays identically.

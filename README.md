@@ -30,7 +30,7 @@ Every tell has a shape as well as a colour, so the game does not rely on colour 
 
 ## Stages
 
-Six stages, three waves each. A run is at most about two minutes thirty with the six loadouts played out (a test keeps it under three minutes for several seeds); a clean run ends sooner, because a correct read resolves a wave early. The self-play bot's perfect run finishes in about eighty-six seconds.
+Six stages, three waves each. A run is at most about two minutes thirty with the six loadouts played out (a test keeps it under three minutes for several seeds); a clean run ends sooner, because a correct read resolves a wave early. The self-play bot's perfect run finishes in about eighty seconds.
 
 | Stage | Name | What changes |
 | --- | --- | --- |

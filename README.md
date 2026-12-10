@@ -34,7 +34,7 @@ Lose a wave and the game names the answer on screen for two seconds, and draws a
 
 ## Stages
 
-Six stages, three waves each. A run is at most about two and a half minutes with every loadout played out (a test keeps it under three minutes for several seeds). The self-play bot skips most of the loadouts, so a full bot run measures about two minutes; a person playing it out gets the full two and a half.
+Six stages, three waves each. The schedule is at most about two and a half minutes with every loadout played out (a test keeps it under three minutes for several seeds), and shorter in practice: a strike ends a wave before it lands, and the self-play bot's full run measures 91.7 s from page load to the results screen.
 
 | Stage | Name | What changes |
 | --- | --- | --- |

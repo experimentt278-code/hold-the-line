@@ -1,3 +1,9 @@
+# v3.17.2: a run is about two minutes, on screen and on the page
+
+- The attract screen still said "6 stages, a boss, about two and a half minutes" while the submission page said two. Two figures for the same thing on two public surfaces, and the screen was the wrong one: two and a half minutes is the plan's ceiling with every loadout played out (145.6 s), not what a run takes.
+- Measured rather than reasoned: the simulation prints a game clock of 89.6 s for the demo seed's full run, and across 300 seeds the bot medians 77.3 s at skill 1 (max 96.1) and 74.3 s at skill 0. The attract caption, `docs/BOOTH.md` and the README now say about two minutes.
+- `docs/DEMO-SCRIPT.md` is deleted as a plan and replaced with a pointer to `docs/DEMO-SHOTLIST.md`. Two scripts with two sets of timecodes was a trap; the shot list is the one written against the current build.
+
 # v3.17.1: the submission page's numbers, measured rather than inferred
 
 - An accuracy pass on the project description, done properly: every figure checked against the build instead of against the previous version of the page.

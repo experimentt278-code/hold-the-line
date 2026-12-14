@@ -5,7 +5,7 @@ Everything below runs offline after `npm ci`. Each line names a claim and the co
 | Claim | How to check it |
 | --- | --- |
 | It builds, types are strict, no runtime dependencies | `npm ci && npm run build` (`tsc --noEmit` runs first). `package.json` has no `dependencies`. |
-| The test suite passes | `npm test` prints 87 passing tests in 13 files. |
+| The test suite passes | `npm test` prints 90 passing tests in 14 files. |
 | The simulation is deterministic | `npm test -- src/sim/extra.test.ts` replays the same seed twice and compares scores. No `Math.random` anywhere in `src/sim`: `grep -rn "Math.random" src/sim` returns nothing. |
 | A full run stays under three minutes | `npm test -- src/sim/balance.test.ts` and `src/sim/stages.test.ts` assert the plan length and the session ceiling. |
 | A visitor run is one stage and about 20 seconds | `npm test -- src/sim/visitor.test.ts`: it plays a visitor run out, asserts three waves, one grade, and a run under 40 seconds, and asserts the waves are the same prefix the full run uses on that seed. |

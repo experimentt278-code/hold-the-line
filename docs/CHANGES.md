@@ -1,3 +1,7 @@
+# v3.17.4: the test count follows the tests
+
+- The suite is 90 tests in 14 files since v3.17.3, so `docs/EVIDENCE.md` and `docs/TOOLING.md` now say 90 and name the input routing among what is covered. The submission page carries the same figure and is being corrected to match.
+
 # v3.17.3: a player called MOE is recorded as MOE
 
 - Found while proving the booth reset end to end: a visitor run ended, I typed M, O, E and pressed Enter, and the board saved `OEA`. The mute shortcut is global and runs before the screen-specific key handling, so the first M was eaten by the mute toggle and the initials shifted left, with the padder filling the third slot.

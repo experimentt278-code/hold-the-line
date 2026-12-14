@@ -1,3 +1,7 @@
+# v3.17.5: the Junie workflow is inspectable again
+
+- `AI_SHOWCASE.md` and the submission both say Junie produced the Pages workflow draft. That file was deleted in `ddf7a3c` when the token could not push workflows, which left the claim resting on prose. The committed version now sits at `docs/junie/deploy-workflow.yml` with a header naming what it is, what I corrected in it, and why it is not live.
+
 # v3.17.4: the test count follows the tests
 
 - The suite is 90 tests in 14 files since v3.17.3, so `docs/EVIDENCE.md` and `docs/TOOLING.md` now say 90 and name the input routing among what is covered. The submission page carries the same figure and is being corrected to match.

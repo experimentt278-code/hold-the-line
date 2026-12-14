@@ -1,0 +1,57 @@
+# The Pages deploy workflow, kept as an artifact
+
+This is the workflow Junie CLI produced for this project, in the form it was committed in: its draft
+plus the two corrections noted in `AI_SHOWCASE.md` (an explicit `permissions` block, because a
+workflow without one drops `contents: read`, and the `github-pages` environment that exposes the page
+URL).
+
+It is not in `.github/workflows` because it never ran. The project token has no workflow scope, so
+pushing the file was rejected, and the site is served from a built `gh-pages` branch instead (see
+commit `ddf7a3c`). It is kept here so the claim in the submission can be inspected rather than taken
+on trust.
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'dist'
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

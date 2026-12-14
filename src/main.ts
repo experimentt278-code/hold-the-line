@@ -9,6 +9,7 @@ import { priceOf, upgradeLevel } from './sim/upgrades';
 import type { Lane } from './sim/types';
 import { Sound } from './app/audio';
 import { announce, cleanInitials, insertEntry, loadBoard, qualifies, saveBoard, LB_KEY, QUICK_KEY, type Entry } from './app/leaderboard';
+import { isMuteShortcut } from './app/input';
 import {
   COLORS, H, W, LANE_X, burst, confetti, drawAchievementCard, drawBackground, drawGame, drawLoadout, glowText, laneShape, newFx, updateFx, type Fx,
 } from './app/render';
@@ -290,13 +291,22 @@ function buy(index: number): void {
 }
 
 // ---------- input ----------
+/**
+ * True while the results screen is asking this player for initials. Shared by the key handler and
+ * the drawing code so the two cannot disagree about when the game is in text entry.
+ */
+function enteringInitials(): boolean {
+  if (DEMO || mode !== 'results' || versus || saved) return false;
+  return qualifies(activeBoard(), game.players[0].score);
+}
+
 const held = new Set<string>();
 
 window.addEventListener('keydown', (e) => {
   idle = 0;
   const k = e.key;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(k)) e.preventDefault();
-  if (k === 'm' || k === 'M') { sound.muted = !sound.muted; flash(sound.muted ? 'MUTED' : 'SOUND ON'); return; }
+  if (isMuteShortcut(k, enteringInitials())) { sound.muted = !sound.muted; flash(sound.muted ? 'MUTED' : 'SOUND ON'); return; }
   if (VIEW) return;
   if (mode === 'attract') {
     if (k === 'v' || k === 'V') startPlay(true, false);
@@ -470,7 +480,7 @@ function drawResults(): void {
     glowText(ctx, `MISSIONS CLEARED ${game.missionLog.length}`, W / 2, 424, 20, COLORS.yellow, 'center', '700');
     game.missionLog.slice(-3).forEach((m, i) => glowText(ctx, `✓ ${m.text}`, W / 2, 446 + i * 18, 17, COLORS.green, 'center', '600'));
   }
-  const entering = !DEMO && !saved && qualifies(activeBoard(), p.score);
+  const entering = enteringInitials();
   if (entering) {
     const shown = (initials + '___').slice(0, 3).split('').join(' ');
     glowText(ctx, 'NEW HIGH SCORE: TYPE 3 LETTERS, ENTER', W / 2, 522, 28, COLORS.yellow);

@@ -1,3 +1,10 @@
+# v3.17.3: a player called MOE is recorded as MOE
+
+- Found while proving the booth reset end to end: a visitor run ended, I typed M, O, E and pressed Enter, and the board saved `OEA`. The mute shortcut is global and runs before the screen-specific key handling, so the first M was eaten by the mute toggle and the initials shifted left, with the padder filling the third slot.
+- The fix is one shared predicate, `enteringInitials()`, used by both the key handler and the results screen so they cannot disagree about when the game is in text entry, plus `isMuteShortcut(key, entering)` in `src/app/input.ts`. The rule is tested, so reordering the handler cannot quietly bring the bug back.
+- Why it mattered: at a booth the board is the record of who played. A wrong name is a wrong record, and the player whose initials start with M is exactly the one who would notice. 87 tests became 90.
+- The rest of the reset is sound and now proven: run ends, initials typed, board saves, the next key starts a fresh run at score zero with an empty kit and fresh missions.
+
 # v3.17.2: a run is about two minutes, on screen and on the page
 
 - The attract screen still said "6 stages, a boss, about two and a half minutes" while the submission page said two. Two figures for the same thing on two public surfaces, and the screen was the wrong one: two and a half minutes is the plan's ceiling with every loadout played out (145.6 s), not what a run takes.
